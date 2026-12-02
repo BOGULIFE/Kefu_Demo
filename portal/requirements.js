@@ -1143,3 +1143,76 @@ window.DELIVERY_REQUIREMENTS.push({
  }
 });
 
+
+
+
+
+
+
+// FR-wenkf-005: range-based agent workload, reviewed 2026-12-02.
+window.DELIVERY_REQUIREMENTS.push({
+ id:'FR-wenkf-005',name:'客服列表页面优化',description:'在客服列表按时间和客服条件查看接待、评价及工单工作量，汇总与各行统计同步更新。',
+ status:'待评审',updated:'2026-12-02',version:'V1.0',business:'在线客服',scope:'仅当前组织 · 管理后台 · 沿用客服列表模块权限',
+ documents:[
+  {name:'需求单',file:'../01-需求档案/FR-wenkf-005-客服列表页面优化/01-需求单/需求单.md',description:'需求背景、范围与确认口径'},
+  {name:'PRD',file:'../01-需求档案/FR-wenkf-005-客服列表页面优化/02-PRD/PRD.md',description:'筛选、汇总、统计规则及验收标准'},
+  {name:'UX设计需求表',file:'../01-需求档案/FR-wenkf-005-客服列表页面优化/03-UX设计/UX设计需求表.md',description:'页面、交互、状态及摘要隐藏修订'}
+ ],
+ clients:[{id:'admin',name:'管理后台',icon:'▣',viewport:'desktop',rules:[
+  {title:'入口与查看范围',items:['从管理与运营→客服列表进入，仅查看当前组织，沿用现有模块权限，不新增角色或权限。','前三列客服、当前状态、本组织占用/配额及其辅助信息保持；操作列保留调整容量、只读与详细数据。状态和容量仍为当前信息，不随历史日期回溯。']},
+  {title:'日期与客服筛选',items:['默认全部，自2026-10-30起；可选今日、昨日、近7天、近一月或自定义，统一按北京时间包含首尾日。近一月为最近30天含今日，实际起点不早于历史起点。','自定义起止均必填，开始不晚于结束，结束不晚于今日，最多1个公历年；全部不受1年限制。草稿查询前不生效，取消恢复原条件。','姓名/编号与当前状态共同筛选；九项汇总覆盖全部匹配客服，不限当前页。日期卡片不再重复展示匹配数量及状态、姓名/编号摘要行，原筛选联动保留。']},
+  {title:'汇总与列表字段',items:['原累计接待与今日接待人数合并为接待总数；评价、好评、中评、差评均按所选范围统计，新增创建、处理中、已完结工单三列，共12列。','顶部展示累计接待总数、评价总数、好评总数、中评总数、差评总数、满意率及三项工单数，全部随已生效日期与客服筛选变化。','数量按各客服工作量相加，转接会话及多人经手已完结工单不跨客服去重。满意率为汇总好评÷汇总评价，保留两位小数，无评价为—；不平均各客服百分比。列表不新增满意率列。']},
+  {title:'接待、评价与工单口径',items:['接待按该客服首次开始接待日计算会话次数，同客服同会话只计1次，转回不重复；转接各实际接待客服分别计。评价按提交日归最后接待客服；好评4—5星、中评3星、差评1—2星。','三个工单指标均按工单创建日期筛选，状态为统计截至时间的当前状态，不是历史日末快照。创建只计本人创建；实际接取才计经手。','处理中仅计本人已接取、当前仍由本人处理的工单，不含待接取、转交、已完结。已完结计本人曾实际接取经手且当前已完结，同客服同工单同指标去重。创建与状态集合不同，不要求处理中加已完结等于创建数。']},
+  {title:'刷新、异常与返回',items:['汇总与各行统计使用同一条件和截至时间；快速切换以最后请求为准，失败或未知值不冒充0。实时状态改变匹配集合时，汇总和列表统一更新。','有客服无业务时保留行，数量0、满意率—；无匹配客服显示空态。失败可重试，结果失效需刷新；切换组织先清旧结果，新组织默认全部。','详情仍按原默认全部和独立日期工作，返回恢复列表生效条件及位置；容量修改不清空筛选。不新增列表导出、排序、组织去重统计或其他端功能。']}
+ ],scenes:[
+  {id:'overview',name:'客服列表与汇总',description:'默认全部，九项汇总与12列表格',category:'主要场景'},
+  {id:'date',name:'近一月查询',description:'最近30天含今日，列表与汇总联动',category:'主要场景'},
+  {id:'custom',name:'自定义日期',description:'日期草稿、校验、查询与取消',category:'主要场景'},
+  {id:'filter',name:'客服联合筛选',description:'当前接待中客服的近7天工作量',category:'主要场景'},
+  {id:'statistics',name:'统计口径样本',description:'跨日转接、满意率10.00%、多人经手工单',category:'主要场景'},
+  {id:'detail',name:'详情往返',description:'原详情默认全部，返回恢复列表条件',category:'主要场景'},
+  {id:'capacity',name:'调整容量',description:'原容量弹窗与筛选保留',category:'主要场景'},
+  {id:'zero',name:'有客服无业务',description:'保留客服行，数量0、满意率—',category:'状态与异常'},
+  {id:'empty',name:'无匹配客服',description:'空列表及调整筛选入口',category:'状态与异常'},
+  {id:'loading',name:'数据加载中',description:'统计占位，不以旧数冒充新结果',category:'状态与异常'},
+  {id:'error',name:'查询失败与重试',description:'保留目标条件，可重试恢复',category:'状态与异常'},
+  {id:'expired',name:'统计结果失效',description:'刷新后统一获取汇总与列表',category:'状态与异常'},
+  {id:'access',name:'无查看权限',description:'受限内容清除，不展示统计',category:'权限与数据异常'},
+  {id:'missing',name:'客服不可访问',description:'目标不可用，返回列表',category:'权限与数据异常'},
+  {id:'data-error',name:'源数据异常',description:'统计暂不可用，未知值不补0',category:'权限与数据异常'}
+ ].map(scene=>({...scene,url:'../01-需求档案/FR-wenkf-005-客服列表页面优化/04-静态Demo/FR-wenkf-005-客服列表页面优化Demo.html?scene='+scene.id}))}],
+ flow:{title:'客服列表按时间汇总与查询流程',description:'具有权限的后台用户组合日期与客服条件，查看一致的范围统计，按需查看详情或调整容量。',height:820,notes:[
+  '默认全部历史；时间、姓名/编号及当前状态共同作用于列表与顶部汇总，摘要行按评审要求隐藏。',
+  '顶部数量按全部匹配客服相加；满意率按汇总好评和评价计算，不跨客服去重工单工作量。',
+  '加载、失败、真实0与无匹配客服分别表达，汇总与列表同一统计截至时间。',
+  '详情局部日期不覆盖列表条件；返回恢复上下文，容量操作保留筛选，切组织清旧数据。'
+ ],nodes:[
+  {id:'enter',x:410,y:25,w:280,h:62,label:'后台用户：进入客服列表',sub:'当前组织，默认全部时间',kind:'action',client:'admin',scene:'overview'},
+  {id:'permission',x:410,y:135,w:280,h:62,label:'系统：校验模块权限与组织',sub:'沿用现有客服列表访问资格',kind:'decision',client:'admin',scene:'overview'},
+  {id:'denied',x:35,y:135,w:280,h:62,label:'权限失效：阻断访问',sub:'清受限数据，返回可访问页面',kind:'blocked',client:'admin',scene:'access'},
+  {id:'conditions',x:410,y:245,w:280,h:62,label:'后台用户：选择日期与客服条件',sub:'快捷日期或自定义，姓名/编号及状态',kind:'action',client:'admin',scene:'custom'},
+  {id:'invalid',x:785,y:245,w:280,h:62,label:'日期校验未通过',sub:'保留输入，修正或取消，不查询',kind:'blocked',client:'admin',scene:'custom'},
+  {id:'query',x:410,y:355,w:280,h:62,label:'系统：统一查询汇总与列表',sub:'同一集合、范围及截至时间',kind:'system',client:'admin',scene:'filter'},
+  {id:'failed',x:785,y:355,w:280,h:62,label:'查询失败或结果失效',sub:'保留条件，重试或统一刷新',kind:'blocked',client:'admin',scene:'error'},
+  {id:'empty',x:35,y:465,w:280,h:62,label:'无匹配客服／无业务',sub:'空列表或保留行显示真实0',kind:'system',client:'admin',scene:'zero'},
+  {id:'result',x:410,y:465,w:280,h:62,label:'后台用户：查看范围工作量',sub:'九项汇总与各客服八项统计',kind:'action',client:'admin',scene:'statistics'},
+  {id:'detail',x:215,y:595,w:280,h:62,label:'查看单客服详细数据',sub:'默认全部，独立日期与原有导出',kind:'action',client:'admin',scene:'detail'},
+  {id:'capacity',x:605,y:595,w:280,h:62,label:'按原权限调整容量',sub:'保存或取消均保留列表条件',kind:'action',client:'admin',scene:'capacity'},
+  {id:'back',x:410,y:715,w:280,h:62,label:'返回列表或继续筛选',sub:'恢复生效条件及位置；新条件重查',kind:'action',client:'admin',scene:'overview'}
+ ],edges:[
+  {d:'M550 87 V135'},
+  {d:'M410 166 H315',label:'无权限',x:350,y:151,negative:true},
+  {d:'M550 197 V245',label:'可访问',x:590,y:225},
+  {d:'M690 276 H785',label:'非法日期',x:738,y:260,negative:true},
+  {d:'M550 307 V355',label:'条件生效',x:590,y:337},
+  {d:'M690 386 H785',label:'失败',x:738,y:370,negative:true},
+  {d:'M925 417 V440 H720 V386 H690',label:'重试',x:808,y:436},
+  {d:'M550 417 V465',label:'成功',x:580,y:445},
+  {d:'M410 496 H315',label:'无数据',x:350,y:481},
+  {d:'M550 527 V560 H355 V595'},
+  {d:'M550 560 H745 V595'},
+  {d:'M355 657 V685 H550 V715',label:'返回',x:395,y:680},
+  {d:'M745 657 V685 H550',label:'完成',x:700,y:680},
+  {d:'M410 746 H85 V276 H410',label:'修改筛选',x:130,y:728}
+ ]}
+});
