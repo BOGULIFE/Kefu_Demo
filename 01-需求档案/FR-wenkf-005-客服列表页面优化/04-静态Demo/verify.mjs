@@ -14,7 +14,7 @@ const ready=()=>page.waitForFunction(()=>!L.loading);
 const readNumber=async selector=>Number((await page.locator(selector).innerText()).replace(/[^\d]/g,''));
 try{
  await page.goto(url);await ready();
- assert.equal(await page.locator('.service-table th').count(),12);
+ assert.equal(await page.locator('.service-table th').count(),13);
  assert.equal(await page.locator('[data-summary]').count(),9);
  assert.equal(await page.locator('[data-agent]').count(),9);
  const initial=await readNumber('[data-summary="sessions"]');
@@ -44,12 +44,12 @@ try{
  assert.match(await page.locator('[data-agent="0"] .capacity-num').innerText(),/8 \/ 12/);
  assert.equal(await page.locator('.range-meta').innerText(),before);
  await page.locator('#org-switch').selectOption('1');await ready();
- assert.equal(await page.locator('#list-search').inputValue(),'');assert.match(await page.locator('.org-context').innerText(),/华东/);
+ assert.equal(await page.locator('#list-search').inputValue(),'');assert.match(await page.locator('#org-switch option:checked').innerText(),/华东/);
  assert.equal(await page.locator('[data-agent]').count(),9);
  await page.goto(url+'?scene=zero');assert.equal(await readNumber('[data-summary="sessions"]'),0);assert.equal(await page.locator('[data-agent]').count(),9);assert.equal(await page.locator('[data-summary="satisfaction"]').innerText(),'—');
  await page.goto(url+'?scene=error');assert.match(await page.locator('.error-box').innerText(),/加载失败/);assert.equal(await page.locator('[data-summary]').count(),0);await page.locator('#list-retry').click();await ready();assert.ok(await readNumber('[data-summary="sessions"]')>0);
  await page.goto(url+'?scene=overview&embed=1');assert.equal(await page.locator('.sidebar').isVisible(),false);await page.locator('[data-list-preset="昨日"]').click();await ready();assert.match(await page.locator('.range-meta').innerText(),/2026-12-01 至 2026-12-01/);
  await page.screenshot({path:path.join(output,'02-客服列表-嵌入模式.png'),fullPage:true});
  assert.deepEqual(errors,[]);
- console.log('PASS: standalone file, 12 columns, nine metrics, aggregate sums, date/filter/search, validation, detail return, capacity, organization reset, zero/error recovery, embedding; no page errors.');
+ console.log('PASS: standalone file, 13 columns, nine metrics, aggregate sums, date/filter/search, validation, detail return, capacity, organization reset, zero/error recovery, embedding; no page errors.');
 }finally{await browser.close();}
