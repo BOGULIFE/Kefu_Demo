@@ -1224,3 +1224,104 @@ window.DELIVERY_REQUIREMENTS.push({
   {d:'M410 746 H85 V276 H410',label:'修改筛选',x:130,y:728}
  ]}
 });
+
+// FR-wenkf-006 · AI 辅助回复与知识库
+window.DELIVERY_REQUIREMENTS.push({
+ id:'FR-wenkf-006',name:'AI辅助回复与知识库',description:'客服按需生成回复建议、优化草稿并确认发送。知识库汇集问答、业务文档和问题导航。',
+ status:'待评审',updated:'2026-12-18',version:'V1.1',business:'在线客服',scope:'管理后台 · 按组织隔离',
+ documents:[
+  {name:'需求单',file:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/01-需求单/需求单.md',description:'目标、角色与知识范围'},
+  {name:'PRD',file:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/02-PRD/PRD.md',description:'生成、优化、知识维护及验收标准'},
+  {name:'UX设计需求表',file:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/03-UX设计/UX设计需求表.md',description:'会话与知识库交互、状态和演示场景'}
+ ],
+ clients:[{id:'admin',name:'管理后台',icon:'▣',viewport:'desktop',rules:[
+  {title:'接待与权限',items:[
+   '客服只在本人有权回复的会话中使用 AI。建议、依据和未发送的草稿仅客服可见。',
+   '接待权与知识维护权分开。仅授权人员可在「服务资料 → AI知识库」维护当前组织的资料，切换组织后隔离数据。'
+  ]},
+  {title:'按需生成回复建议',items:[
+   '点击「生成回复建议」后才结合当前会话和本组织有效知识作答。收到新消息、切换会话或知识更新均不自动生成。',
+   '多个问题可拆分时分别匹配。缺少有效依据或知识冲突时，只提示「未找到答案」。生成失败可手动重试，客服仍可自行回复。',
+   '点击「重新生成」只改写该条建议，保留依据、条件和结论。失败保留原建议，不改动草稿、附件和其他建议。'
+  ]},
+  {title:'采纳、优化与发送',items:[
+   '采纳只填入回复文字。已有草稿时先确认替换，保留附件。客服可以继续编辑，确认发送后用户才收到消息。',
+   '有文字草稿时可点「优化话术」对照原文。保留金额、时间、处理状态与承诺边界。原意失真时不可使用，失败可保留原稿。',
+   '问题或相关知识变化后旧建议失效，已采纳的文字提示核对。会话转接或结束时停止操作，迟到的结果不覆盖新草稿。'
+  ]},
+  {title:'问答与问题导航',items:[
+   '在线问答保存成功后立即生效。问题、答案均需填写，同组织内问题不可重复。编辑冲突时先核对最新版本。',
+   '「批量导入问答」使用 .xlsx 问答模板，单份最多 5 MB、1,000 条。整批校验通过后生效，失败可按行号修正重传。',
+   '自动关联本组织全部问题导航节点，在知识库只读展示。仅自身与上级均已发布且有有效方案的内容可引用。编辑、停用或删除在问题导航中完成。'
+  ]},
+  {title:'文档上传与下载',items:[
+   'Word、PDF、TXT 和普通 Excel（.xls、.xlsx）单份不超过 100 MB。收益表按项目、适用条件和结算单位匹配，不套用问答模板。',
+   '上传受理后等待解析，成功后生效。更新中或失败时仍使用原有效版本，失败可查看原因并修正重传。',
+   '点击「下载查看」直接下载该行最近上传的原文件。解析中或失败时也可下载核对。'
+  ]}
+ ],scenes:[
+  {id:'DX02',name:'生成与重新生成',description:'点击生成，查看依据或改写当前建议',category:'会话接待'},
+  {id:'DX01',name:'初始接待',description:'模拟用户提问，收到消息后等待客服操作',category:'会话接待'},
+  {id:'DX03',name:'多问部分命中',description:'仅回答有依据的工单问题',category:'会话接待'},
+  {id:'DX05',name:'采纳与替换草稿',description:'确认替换已有文字并保留附件',category:'会话接待'},
+  {id:'DX07',name:'未命中与优化话术',description:'手写草稿，对照优化结果并选择用稿',category:'会话接待'},
+  {id:'DX06',name:'人工发送与重试',description:'客服核对后发送，失败后保留草稿',category:'会话接待'},
+  {id:'DX09',name:'AI知识库',description:'查看问答、文档、导入记录和问题导航',category:'知识维护'},
+  {id:'DX11',name:'新增问答',description:'检查必填与重复问题，保存后生效',category:'知识维护'},
+  {id:'DX21',name:'问题导航自动关联',description:'查看关联节点并模拟用户提问',category:'知识维护'},
+  {id:'DX13',name:'上传文档',description:'支持 Word、PDF、TXT 和普通 Excel',category:'知识维护'},
+  {id:'DX14',name:'更新与下载文档',description:'更新文件或关闭抽屉后点「下载查看」',category:'知识维护'},
+  {id:'DX22',name:'Excel 项目收益表',description:'提交样例，解析后按项目模拟提问',category:'知识维护'},
+  {id:'DX15',name:'批量导入问答',description:'下载两列模板，按批次导入问答',category:'知识维护'},
+  {id:'DX10',name:'导入记录',description:'查看任务状态与成功批次的问答',category:'知识维护'},
+  {id:'DX04',name:'生成失败与重试',description:'生成失败后重新尝试或手动回复',category:'状态与异常'},
+  {id:'DX08',name:'原意与金额保护',description:'拦截改变退款状态的优化稿',category:'状态与异常'},
+  {id:'DX12',name:'编辑冲突',description:'保存时核对其他维护人员的更新',category:'状态与异常'},
+  {id:'DX16',name:'批量校验失败',description:'查看失败原因和需修正的行号',category:'状态与异常'},
+  {id:'DX17',name:'无维护权限',description:'无权访问时隐藏知识库内容',category:'状态与异常'},
+  {id:'DX18',name:'切换会话与版本',description:'切换会话，核对草稿及建议归属',category:'联动与适配'},
+  {id:'DX19',name:'隐私与键盘操作',description:'核对用户可见正文与快捷键操作',category:'联动与适配'},
+  {id:'DX20',name:'窄屏与长文本',description:'体验长草稿的编辑与优化',category:'联动与适配'}
+ ].map(scene=>({...scene,url:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/04-静态Demo/FR-wenkf-006-AI辅助回复与知识库Demo.html?scene='+scene.id}))}],
+ flow:{title:'从知识维护到客服确认发送',description:'知识按组织生效。客服按需生成建议，也可直接撰写和优化回复。',height:738,notes:[
+  '新消息仅更新待回复状态。客服主动点击后才生成，未命中时可直接手写。',
+  '问题导航自动关联，文档与批量问答分别校验。更新失败时保留原有效知识。',
+  '建议与优化稿只供客服核对。客服确认发送后，用户只收到最终回复。'
+ ],nodes:[
+  {id:'maintain',x:30,y:22,w:280,h:62,label:'授权人员维护知识',sub:'问答、文档与自动关联的问题导航',kind:'action',client:'admin',scene:'DX09'},
+  {id:'validation',x:30,y:126,w:280,h:62,label:'校验内容与发布状态',sub:'问答保存、文档解析或导航发布',kind:'decision',client:'admin',scene:'DX21'},
+  {id:'knowledge',x:30,y:230,w:280,h:62,label:'本组织有效知识',sub:'按项目、适用条件与单位引用',kind:'system',client:'admin',scene:'DX22'},
+  {id:'fix',x:30,y:334,w:280,h:62,label:'维护人员核对并修正',sub:'下载查看原件，修正后重传',kind:'blocked',client:'admin',scene:'DX14'},
+  {id:'incoming',x:410,y:22,w:280,h:62,label:'用户发来问题',sub:'会话待回复，等待客服操作',kind:'system',client:'admin',scene:'DX01'},
+  {id:'generate',x:410,y:126,w:280,h:62,label:'客服点击生成回复建议',sub:'结合当前会话识别问题',kind:'action',client:'admin',scene:'DX02'},
+  {id:'match',x:410,y:230,w:280,h:62,label:'是否有有效依据？',sub:'可拆分的问题逐项判断',kind:'decision',client:'admin',scene:'DX03'},
+  {id:'adopt',x:410,y:334,w:280,h:62,label:'核对依据并采纳',sub:'可重新生成，只改写该条措辞',kind:'action',client:'admin',scene:'DX05'},
+  {id:'draft',x:410,y:438,w:280,h:62,label:'客服编辑草稿',sub:'已有文字需确认替换，附件保留',kind:'action',client:'admin',scene:'DX18'},
+  {id:'send',x:410,y:542,w:280,h:62,label:'客服确认发送',sub:'用户只收到最终正文与附件',kind:'action',client:'admin',scene:'DX06'},
+  {id:'sent',x:410,y:646,w:280,h:62,label:'发送成功',sub:'当前会话记录最终消息',kind:'system',client:'admin',scene:'DX19'},
+  {id:'failure',x:790,y:126,w:280,h:62,label:'生成失败',sub:'可重试或继续手动回复',kind:'blocked',client:'admin',scene:'DX04'},
+  {id:'missing',x:790,y:230,w:280,h:62,label:'仅提示「未找到答案」',sub:'不提供无依据的建议',kind:'blocked',client:'admin',scene:'DX07'},
+  {id:'manual',x:790,y:334,w:280,h:62,label:'客服手写回复',sub:'有文字草稿即可优化',kind:'action',client:'admin',scene:'DX07'},
+  {id:'polish',x:790,y:438,w:280,h:62,label:'点击优化话术',sub:'对照原文，核对金额与承诺',kind:'action',client:'admin',scene:'DX07'},
+  {id:'compare',x:790,y:542,w:280,h:62,label:'选择原稿或优化稿',sub:'失真时保留原文，仍需人工发送',kind:'decision',client:'admin',scene:'DX08'},
+  {id:'retry',x:30,y:542,w:280,h:62,label:'发送失败，保留草稿',sub:'核对后重新发送',kind:'blocked',client:'admin',scene:'DX06'}
+ ],edges:[
+  {d:'M170 84 V126'},{d:'M170 188 V230',label:'通过',x:195,y:213},
+  {d:'M310 261 H410',label:'供匹配',x:360,y:247},
+  {d:'M30 157 H12 V365 H30',negative:true},
+  {d:'M170 334 V292',label:'重传成功',x:216,y:317},
+  {d:'M550 84 V126'},{d:'M550 188 V230'},
+  {d:'M690 157 H790',label:'失败',x:740,y:145,negative:true},
+  {d:'M930 126 V106 H655 V126',label:'重试',x:802,y:99},
+  {d:'M690 261 H790',label:'无依据',x:740,y:248,negative:true},
+  {d:'M930 292 V334'},{d:'M1070 157 H1088 V365 H1070'},
+  {d:'M550 292 V334',label:'有依据',x:583,y:319},
+  {d:'M550 396 V438'},{d:'M930 396 V416 H653 V438'},
+  {d:'M690 469 H790',label:'可选',x:740,y:456},
+  {d:'M930 500 V542'},{d:'M790 573 H690',label:'核对后',x:740,y:560},
+  {d:'M550 500 V542',label:'直接发送',x:592,y:527},
+  {d:'M410 573 H310',label:'失败',x:360,y:560,negative:true},
+  {d:'M170 604 V625 H460 V604',label:'重试',x:318,y:619},
+  {d:'M550 604 V646'}
+ ]}
+});

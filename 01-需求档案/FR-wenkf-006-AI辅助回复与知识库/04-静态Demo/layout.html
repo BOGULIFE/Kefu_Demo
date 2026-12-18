@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>右豹 · AI 辅助回复与知识库 | FR-wenkf-006</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<aside id="sidebar">
+ <div class="brand"><b>豹</b><div>右 豹<small>服务每一个真实问题</small></div></div>
+ <nav id="nav"></nav><footer><i class="green"></i> 人工服务 · AI 辅助接待<small>YOU BAO SERVICE CONSOLE</small></footer>
+</aside>
+<div id="shell">
+ <header class="bar">
+  <button class="plain hamburger" aria-label="切换导航" onclick="document.body.classList.toggle('compact')">☰</button>
+  <div class="crumb"><span>右豹</span><em>/</em><b id="where">会话接待</b></div>
+  <div class="sim"><button onclick="openDemo()" id="launch"><span>▷</span> 原型演示</button><button id="ask" onclick="askDemo()">模拟提问</button></div>
+  <button class="bd optional" onclick="legacy('消息')">♧ 消息</button>
+  <select class="bd" id="org" aria-label="当前组织" onchange="switchOrg(+this.value)"><option value="0">右豹</option><option value="1">右豹 · 华东</option></select>
+  <button class="plain optional" onclick="legacy('用户 H5')">用户 H5 ↗</button>
+  <div class="admin">系统管理员<small>管理员 / 客服 / 研发 / 市场 / 运营 / 产品</small></div>
+  <button class="bd optional" onclick="legacy('退出登录')">退出登录</button>
+ </header>
+ <main>
+ <section id="chat">
+  <div class="titleRow"><div><div class="eyebrow">YOU BAO / SERVICE OPERATIONS</div><h1>会话接待</h1></div>
+  <div class="statusLine"><span class="badge" id="status">● 接待中</span><span class="waiting">排队 0 位</span><span>本组织 <b>1 / 5</b></span><span>全局 <b>1 / 5</b></span><span class="stateNote">当前无人排队，新的咨询将按可用容量分配</span><select class="bd" aria-label="接待状态" onchange="document.querySelector('#status').textContent='● '+(this.selectedIndex?this.value:'接待中');toast('已切换模拟接待状态，当前会话可继续')"><option>在线接待</option><option>忙碌</option><option>离开</option></select></div></div>
+  <div class="channels" id="channels"></div>
+  <div class="work">
+   <article class="users">
+    <div class="usersTop"><strong>我的用户</strong><div class="segments"><button class="on" onclick="changeList(0)">用户</button><button onclick="changeList(1)">消息</button></div><button class="hint" title="按用户或最新消息查看" onclick="toast('选择用户查看对应会话与草稿')">?</button><button class="link" style="margin-left:auto" onclick="renderList();toast('列表已刷新')">刷新</button></div>
+    <input id="search" type="search" placeholder="搜索用户编号或姓名" aria-label="搜索用户编号或姓名" oninput="page=0;renderList()">
+    <div id="people"></div>
+    <div id="pages"></div>
+   </article>
+   <article class="conversation">
+    <div class="roomTop"><button class="bd return" onclick="document.querySelector('.work').classList.toggle('showList')">我的用户</button><div id="contact"></div>
+     <div class="roomTools"><button class="bd" onclick="legacy('创建工单')">创建工单</button><button class="bd" onclick="legacy('内部记录')">内部记录</button><button class="bd" onclick="pop('more',this)">更多操作 ▾</button></div>
+    </div>
+    <div id="history" role="log" aria-label="聊天记录"></div>
+    <div id="ai" aria-live="polite"></div>
+    <div class="compose" id="composer">
+      <strong>回复用户</strong>
+      <div class="actions">
+       <button class="plain" onclick="document.getElementById('media').click()">＋ 图片 / 视频</button><input type="file" hidden id="media" accept="image/*,video/*" multiple onchange="attach(this)">
+       <button class="plain" onclick="pop('quick',this)">快捷回复 ﹀</button>
+       <button class="polish" id="polish" onclick="polish()">✦ 优化话术</button>
+       <small>Enter 发送 · Shift + Enter 换行</small>
+      </div>
+      <div id="files"></div>
+      <textarea rows="2" id="draft" aria-label="回复用户" placeholder="输入给用户的回复…" oninput="typing()"></textarea>
+      <div class="bottom"><small id="count">每条最多 2000 字 / 5 个附件</small><span id="draftNotice" role="status"></span><button id="send" onclick="send()">发送消息</button></div>
+    </div>
+   </article>
+  </div>
+ </section>
+ <section id="knowledge" hidden></section>
+ </main>
+</div>
+<div id="menu" hidden></div><div id="toast" role="status" hidden></div>
+<dialog id="demo">
+ <div class="demoTop"><div><small>FR-wenkf-006　 /　仅使用本地模拟数据</small><h2>原型演示</h2></div><button class="plain" onclick="closeDemo()" aria-label="关闭">×</button></div>
+ <div class="demoBody">
+  <strong>向当前会话发送一条用户消息</strong>
+  <form id="incoming"><input aria-label="模拟用户提问" placeholder="例如，工单在哪看结果？" maxlength="300"><button>模拟来信</button></form>
+  <div class="samples"><button class="bd" onclick="sample(0)">查询工单</button><button class="bd" onclick="sample(1)">追问时限</button><button class="bd" onclick="sample(2)">两个问题</button><button class="bd" onclick="tryQuestion('字节 UID 怎么绑定？')">问题导航</button><button class="bd" onclick="tryQuestion('星河计划的收益标准是什么？')">项目收益</button></div>
+  <div id="scenes"></div>
+ </div>
+ <div class="demoFoot"><small>场景切换会载入示例会话，刷新恢复初始数据。</small><button class="bd" onclick="resetDemo()">重置演示</button></div>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body></html>
