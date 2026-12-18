@@ -5,9 +5,7 @@
 ## Demo 汇总入口
 
 - [在线查看需求交付中心](https://bogulife.github.io/Kefu_Demo/portal/)
-- [FR-wenkf-006 · AI辅助回复与知识库](https://bogulife.github.io/Kefu_Demo/portal/#req/FR-wenkf-006/admin/DX02)
 - [交付中心 HTML 源文件](./portal/index.html)
-- [下载历史交付包（不含 FR-wenkf-006）](./03-交付打包/右豹在线客服-需求交付.zip)
 
 点击在线交付中心即可查看 Demo 汇总、场景导航及业务流程，无需下载。也可下载完整交付包并解压后，双击根目录 `index.html` 离线查看。
 
