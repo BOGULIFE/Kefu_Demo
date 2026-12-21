@@ -1282,7 +1282,7 @@ window.DELIVERY_REQUIREMENTS.push({
   {id:'DX18',name:'切换会话与版本',description:'切换会话，核对草稿及建议归属',category:'联动与适配'},
   {id:'DX19',name:'隐私与键盘操作',description:'核对用户可见正文与快捷键操作',category:'联动与适配'},
   {id:'DX20',name:'窄屏与长文本',description:'体验长草稿的编辑与优化',category:'联动与适配'}
- ].map(scene=>({...scene,url:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/04-静态Demo/FR-wenkf-006-AI辅助回复与知识库Demo.html?scene='+scene.id}))}],
+ ].map(scene=>({...scene,url:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/04-静态Demo/FR-wenkf-006-AI辅助回复与知识库Demo.html?scene='+scene.id+'&v=nav1'}))}],
  flow:{title:'从知识维护到客服确认发送',description:'知识按组织生效。客服按需生成建议，也可直接撰写和优化回复。',height:738,notes:[
   '新消息仅更新待回复状态。客服主动点击后才生成，未命中时可直接手写。',
   '问题导航自动关联，文档与批量问答分别校验。更新失败时保留原有效知识。',

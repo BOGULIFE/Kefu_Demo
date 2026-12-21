@@ -24,7 +24,6 @@ function go(v,scene=0){
  view=v;el('menu').hidden=true;el('where').textContent=v==='chat'?'会话接待':v==='guide'?'问题导航':'AI知识库';
  el('chat').hidden=v!=='chat';el('knowledge').hidden=v==='chat';
  el('ask').textContent=v==='chat'?'模拟提问':'返回接待';
- if(innerWidth<=1020)document.body.classList.remove('compact');
  nav();
  if(v==='chat'){el('knowledge').replaceChildren();showRoom()}
  else {room().compare=null;room().busy=false;room().version++;if(v==='guide')Guide.mount(el('knowledge'),orgId,true,scene);else KB.mount(el('knowledge'),orgId,scene)}
