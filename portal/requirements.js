@@ -1325,3 +1325,22 @@ window.DELIVERY_REQUIREMENTS.push({
   {d:'M550 604 V646'}
  ]}
 });
+
+;(()=>{
+const name='FR-wenkf-007-高频咨询频次与问题收录',base='../01-需求档案/'+name+'/'
+window.DELIVERY_REQUIREMENTS.push({
+ id:'FR-wenkf-007',name:'高频咨询频次与问题收录',description:'从每日高频问题回查关联会话，将常用话术收录到三个服务模块。',status:'待评审',updated:'2026-12-21',version:'V1.0',business:'在线客服',scope:'当前组织 · 数据统计权限查看 · 管理员收录',
+ documents:[['需求单','01-需求单/需求单.md'],['PRD','02-PRD/PRD.md'],['UX设计需求表','03-UX设计/UX设计需求表.md']].map(([name,path])=>({name,file:base+path,description:name})),
+ clients:[{id:'admin',name:'管理后台',icon:'▣',viewport:'desktop',rules:[
+ {title:'咨询频次',items:['按北京时间消息发送日统计，同一会话同类提问只计一次。转接不重复，跨日再次提问按日计入。','昨日和历史问题都支持点击频次查看会话。回复默认展示一行，可展开全文。']},
+ {title:'会话权限',items:['具有数据统计权限即可查看组织总频次，列表和详情仅展示有权访问的会话。','历史关联需回补，核准前不展示不完整列表。']},
+ {title:'管理员收录',items:['任选快捷回复、AI问答知识库、问题导航中的一项或多项，无需审核。','共用标题与话术，可修改或补填。每列显示对应配置，选中问题导航时须选上级分类。']},
+ {title:'提交与恢复',items:['任一所选目标同名则整次不写入。可改名或取消冲突目标。','执行阶段部分失败只重试失败项，原总结不变。']}
+ ],scenes:[
+ ['success','昨日高频咨询','展开话术或点击频次'],['history','历史高频咨询','按日期回查'],['list','关联会话','查看会话详情并返回'],['upload','收录上传','选择目标并配置分类'],['missing','补填话术','补充缺失的回复内容'],['limited','部分会话权限','保留组织总频次'],['viewer','非管理员','仅查看，不可收录'],['repair','历史回补','查看待核查与回补状态'],['conflict','同名拦截','选择分类后提交，查看冲突提示'],['partial','部分失败','选择分类后提交，重试知识库'],['empty','无数据','当日暂无有效咨询'],['permission','无统计权限','限制访问']
+ ].map(([id,name7,description],i)=>({id,name:name7,description,category:i<5?'主要场景':'状态与异常',url:base+'04-静态Demo/'+name+'Demo.html?scene='+id}))}],
+ flow:{title:'从高频问题回查会话与收录话术',description:'查看者按权限追溯原文，管理员可从同一问题发起收录。',height:430,notes:['历史来源核准后开放明细。','同名冲突需修正后重新提交，执行失败仅重试失败目标。'],nodes:[
+ ['success',410,22,'查看高频问题','昨日或历史单日总结'],['list',60,130,'点击咨询频次','按会话权限过滤并打开详情'],['upload',410,130,'管理员选择收录目标','编辑话术，配置上级分类'],['missing',410,238,'校验内容与同名问题','缺少回复可手动补填'],['conflict',760,238,'存在同名问题','整次拦截，改名或取消目标'],['partial',410,346,'直接同步并查看结果','无需审核，失败项可重试']
+ ].map(([scene,x,y,label,sub])=>({id:scene,x,y,w:280,h:62,label,sub,kind:scene==='missing'?'decision':'action',client:'admin',scene})),edges:[{d:'M410 53 H200 V130'},{d:'M550 84 V130'},{d:'M550 192 V238'},{d:'M690 269 H760',negative:true},{d:'M900 238 V161 H690'},{d:'M550 300 V346'}]}
+})
+})()
