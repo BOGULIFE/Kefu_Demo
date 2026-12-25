@@ -71,7 +71,16 @@ input::placeholder,textarea::placeholder{color:#999faf}
 #incoming{display:flex;gap:9px;margin:10px 0}#incoming input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--edge);border-radius:8px}
 .samples{gap:6px;flex-wrap:wrap}.samples button{font-size:12px;padding:5px 10px}
 #scenes h3{font-size:14px;margin:16px 0 8px}#scenes>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scenes button{text-align:left;font-size:12px;background:#fffaf6;border-radius:7px;padding:9px}#scenes button:hover{background:#ffeadb}#scenes small{color:#b03f12;margin-right:6px;font-size:11px}
-.embed .bar>:is(.crumb,.optional,.admin){display:none}.embed .bar{height:48px;padding:0 15px}.embed #chat{height:calc(100dvh - 78px)}.embed main{padding:15px 0;width:calc(100% - 30px)}.embed .sim{margin-left:auto}
+.embed .bar{height:auto;min-height:48px;flex-wrap:wrap;padding:7px 15px;gap:7px 10px}
+.embed .bar .crumb{display:flex;gap:6px}
+.embed .bar .optional,.embed .bar .admin,.embed .bar .admin small{display:block}
+.embed .bar .bd{padding:6px 8px}
+.embed .bar #org{min-width:110px}
+.embed .statusLine span,.embed .actions small,.embed .roomTools button,.embed .hint{display:inline-block}
+.embed .statusLine .stateNote{white-space:normal;max-width:none}
+.embed .roomTop,.embed .roomTools,.embed .actions,.embed .usersTop,.embed .channels{flex-wrap:wrap}
+.embed .usersTop strong,.embed .usersTop button{white-space:nowrap}
+.embed #chat{height:calc(100dvh - 78px)}.embed main{padding:15px 0;width:calc(100% - 30px)}.embed .sim{margin-left:auto}
 .embed{--side:clamp(158px,16vw,208px)}
 .embed #sidebar{padding:0 10px}
 .embed .brand{font-size:20px;gap:8px;margin:16px 4px 10px}

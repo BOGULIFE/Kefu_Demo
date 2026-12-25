@@ -1228,7 +1228,7 @@ window.DELIVERY_REQUIREMENTS.push({
 // FR-wenkf-006 · AI 辅助回复与知识库
 window.DELIVERY_REQUIREMENTS.push({
  id:'FR-wenkf-006',name:'AI辅助回复与知识库',description:'客服按需生成回复建议、优化草稿并确认发送。知识库汇集问答、业务文档和问题导航。',
- status:'待评审',updated:'2026-12-18',version:'V1.1',business:'在线客服',scope:'管理后台 · 按组织隔离',
+ status:'待评审',updated:'2026-12-25',version:'V1.2',business:'在线客服',scope:'管理后台 · 按组织隔离',
  documents:[
   {name:'需求单',file:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/01-需求单/需求单.md',description:'目标、角色与知识范围'},
   {name:'PRD',file:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/02-PRD/PRD.md',description:'生成、优化、知识维护及验收标准'},
@@ -1254,10 +1254,11 @@ window.DELIVERY_REQUIREMENTS.push({
    '「批量导入问答」使用 .xlsx 问答模板，单份最多 5 MB、1,000 条。整批校验通过后生效，失败可按行号修正重传。',
    '自动关联本组织全部问题导航节点，在知识库只读展示。仅自身与上级均已发布且有有效方案的内容可引用。编辑、停用或删除在问题导航中完成。'
   ]},
-  {title:'文档上传与下载',items:[
+  {title:'文档上传、下载与删除',items:[
    'Word、PDF、TXT 和普通 Excel（.xls、.xlsx）单份不超过 100 MB。收益表按项目、适用条件和结算单位匹配，不套用问答模板。',
    '上传受理后等待解析，成功后生效。更新中或失败时仍使用原有效版本，失败可查看原因并修正重传。',
-   '点击「下载查看」直接下载该行最近上传的原文件。解析中或失败时也可下载核对。'
+   '点击「下载查看」直接下载该行最近上传的原文件。解析中或失败时也可下载核对。',
+   '已生效、解析中和解析失败的文档均可删除。确认后停止该文件的解析，清除所有版本的相关知识，其他来源不受影响。'
   ]}
  ],scenes:[
   {id:'DX02',name:'生成与重新生成',description:'点击生成，查看依据或改写当前建议',category:'会话接待'},
@@ -1266,7 +1267,7 @@ window.DELIVERY_REQUIREMENTS.push({
   {id:'DX05',name:'采纳与替换草稿',description:'确认替换已有文字并保留附件',category:'会话接待'},
   {id:'DX07',name:'未命中与优化话术',description:'手写草稿，对照优化结果并选择用稿',category:'会话接待'},
   {id:'DX06',name:'人工发送与重试',description:'客服核对后发送，失败后保留草稿',category:'会话接待'},
-  {id:'DX09',name:'AI知识库',description:'查看问答、文档、导入记录和问题导航',category:'知识维护'},
+  {id:'DX09',name:'AI知识库',description:'切换到「文档」查看类型、解析状态或删除文档',category:'知识维护'},
   {id:'DX11',name:'新增问答',description:'检查必填与重复问题，保存后生效',category:'知识维护'},
   {id:'DX21',name:'问题导航自动关联',description:'查看关联节点并模拟用户提问',category:'知识维护'},
   {id:'DX13',name:'上传文档',description:'支持 Word、PDF、TXT 和普通 Excel',category:'知识维护'},
@@ -1282,7 +1283,7 @@ window.DELIVERY_REQUIREMENTS.push({
   {id:'DX18',name:'切换会话与版本',description:'切换会话，核对草稿及建议归属',category:'联动与适配'},
   {id:'DX19',name:'隐私与键盘操作',description:'核对用户可见正文与快捷键操作',category:'联动与适配'},
   {id:'DX20',name:'窄屏与长文本',description:'体验长草稿的编辑与优化',category:'联动与适配'}
- ].map(scene=>({...scene,url:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/04-静态Demo/FR-wenkf-006-AI辅助回复与知识库Demo.html?scene='+scene.id+'&v=nav1'}))}],
+ ].map(scene=>({...scene,url:'../01-需求档案/FR-wenkf-006-AI辅助回复与知识库/04-静态Demo/FR-wenkf-006-AI辅助回复与知识库Demo.html?scene='+scene.id+'&v=20261225-docs'}))}],
  flow:{title:'从知识维护到客服确认发送',description:'知识按组织生效。客服按需生成建议，也可直接撰写和优化回复。',height:738,notes:[
   '新消息仅更新待回复状态。客服主动点击后才生成，未命中时可直接手写。',
   '问题导航自动关联，文档与批量问答分别校验。更新失败时保留原有效知识。',

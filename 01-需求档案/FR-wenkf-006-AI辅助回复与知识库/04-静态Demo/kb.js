@@ -19,7 +19,14 @@
  function reset(){
  Guide.reset()
  const t='2026-12-18 09:15:06'
- data=[{qa:seed.map(([q,a],i)=>({q,a,time:t,b:i<3?1:0})),docs:[{file:'日常接待规范.pdf',valid:t,time:t},{file:'账户常见问题.docx',error:'文档已加密，请移除密码后重新上传。',time:t}],jobs:[{file:'业务咨询问答.xlsx',error:err,time:t},{file:'接待基础问答.xlsx',id:1,n:3,time:t}]},{qa:[],docs:[],jobs:[]}]
+ data=[{qa:seed.map(([q,a],i)=>({q,a,time:t,b:i<3?1:0})),docs:[
+ {file:'日常接待规范.pdf',valid:t,time:t},
+ {file:'项目结算标准.xlsx',sheet:true,valid:t,time:t},
+ {file:'工单跟进说明.txt',busy:true,time:t},
+ {file:'开票指引.pdf',demo:true,valid:t,time:t},
+ {file:'服务时间说明.txt',busy:true,valid:'2026-12-16 10:30:00',time:t},
+ {file:'待修正资料.pdf',error:'未提取到可读文字，请上传含正文的文档。',valid:'2026-12-15 14:20:00',time:t},
+ {file:'账户常见问题.docx',error:'文档已加密，请移除密码后重新上传。',time:t}],jobs:[{file:'业务咨询问答.xlsx',error:err,time:t},{file:'接待基础问答.xlsx',id:1,n:3,time:t}]},{qa:[],docs:[],jobs:[]}]
  }
  reset()
  function find(org,q){
@@ -53,18 +60,20 @@
  const list=[db.qa.filter(x=>!batch||x.b===batch.id),db.docs,db.jobs][tab]
  const max=Math.max(1,Math.ceil(list.length/20));page=Math.min(max,Math.max(1,page))
  rows=list.slice((page-1)*20,page*20)
- const heads=['标准问题|答案摘要|来源|最近生效时间|维护人|操作','资料名称|当前版本生效时间|最近上传状态|操作','文件名|提交人|提交时间|状态|本批生效|操作'][tab].split('|')
+ const heads=['标准问题|答案摘要|来源|最近生效时间|维护人|操作','资料名称|文档类型|当前版本生效时间|最近上传状态|操作','文件名|提交人|提交时间|状态|本批生效|操作'][tab].split('|')
  const table=rows.map((r,i)=>{
  const file=`<b>${esc(r.file)}</b>`,state=status(r)+(r.valid&&(r.error||r.busy)?'<small>原版本仍生效</small>':'')
+ const ext=tab===1?r.file.split('.').pop().toLowerCase():''
+ const type=['doc','docx'].includes(ext)?'Word':['xls','xlsx'].includes(ext)?'Excel':ext.toUpperCase()
  const download=tab===1?link('下载查看','download:'+i):''
- const op=download+(r.error?link('查看原因','why:'+i)+link('修正重传','retry:'+i):r.busy?(download?'':'—'):tab===1?link('更新文件','retry:'+i):link('查看问答','group:'+i))
- return row(!tab?[`<b>${esc(r.q)}</b>`,`<div class="kbcut" title="${esc(r.a)}">${esc(r.a)}</div>`,r.b?'Excel 导入':'在线新增',r.time,'管理员',link('编辑','edit:'+i)]:tab===1?[file,r.valid||'—',state,op]:[file,'管理员',r.time,state,r.busy?'—':(r.n||0)+' 条',op])
+ const op=download+(r.error?link('查看原因','why:'+i)+link('修正重传','retry:'+i):r.busy?(download?'':'—'):tab===1?link('更新文件','retry:'+i):link('查看问答','group:'+i))+(tab===1?btn('删除','remove:'+i,'kblink kbremove'):'')
+ return row(!tab?[`<b>${esc(r.q)}</b>`,`<div class="kbcut" title="${esc(r.a)}">${esc(r.a)}</div>`,r.b?'Excel 导入':'在线新增',r.time,'管理员',link('编辑','edit:'+i)]:tab===1?[file,esc(type),r.valid||'—',state,op]:[file,'管理员',r.time,state,r.busy?'—':(r.n||0)+' 条',op])
  }).join('')
  root.innerHTML=header()+`
  <section class="kbcard">${blocked?'<div class="kbempty">该内容不存在或无权访问</div>':`<nav>${tabs.map((x,i)=>btn(x,'tab:'+i,i===tab?'kbon':'')).join('')}</nav>
  ${batch?`<div class="kbtip">${esc(batch.file)}　${batch.time} ${link('返回全部问答','tab:0')}</div>`:''}
  ${tab===1&&db.docs.some(r=>r.valid&&r.sheet)?'<div class="kbtip">收益表演示　'+link('模拟提问 · 星河计划','askSheet:0')+link('模拟提问 · 云帆计划','askSheet:1')+'</div>':''}
- <div class="kbscroll"><table><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${loading?'':table}</tbody></table></div>
+ <div class="kbscroll"><table${tab===1?' class="kbdocs"':''}><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${loading?'':table}</tbody></table></div>
  ${loading||!rows.length?`<div class="kbempty">${loading?'正在加载…':'暂无'+tabs[tab]}</div>`:''}
  <footer>共 ${list.length} 条　 每页 20 条 <div>${btn('上一页','prev','',page<=1)} ${page} / ${max} ${btn('下一页','next','',page>=max)}</div></footer>`}</section>`
  }
@@ -134,6 +143,7 @@
  Object.assign(item,{time,busy:true,error:'',id,file:f.name})
  arr.unshift(item);page=1;batch=null;tab=excel?2:1;close(true);window.toast('已受理，正在解析')
  setTimeout(()=>{
+ if(!arr.includes(item)||item.id!==id)return
  item.busy=false
  if(bad)item.error=excel?err:'未提取到可读文字，请上传含正文的文档。'
  else if(excel){
@@ -154,6 +164,15 @@
  if(k==='prev'||k==='next'){page+=k==='prev'?-1:1;render();return}
  if(k==='refresh'){loading=true;render();setTimeout(()=>{loading=false;if(!box&&get('.kbcard')&&!get('[data-guide-source]'))render()},350);return}
  if(k==='new'||k==='edit')return edit(r)
+ if(k==='remove'&&tab===1&&r){
+ const index=db.docs.indexOf(r)
+ if(index<0||!confirm('确认删除「'+r.file+'」？\n'+(r.busy?'解析将停止。':'')+'知识库将清除该文件所有版本的知识，后续 AI 回复将不再引用。删除后无法恢复。'))return
+ db.docs.splice(index,1)
+ render()
+ if(r.valid)window.knowledgeChanged?.(o)
+ window.toast('文档已删除，相关知识已清除')
+ return
+ }
  if(k==='download'&&tab===1&&r)return downloadDocument(r)
  if(k==='why'){box={type:'why'};return drawer('失败详情',`<p>${esc(r.file)}</p><div class="kbtip">${esc(r.error)}</div>${tab===2?'本批生效 0 条':''}`)}
  if(k==='upload'||k==='retry')return upload(tab===2,tab===1?r:null)
