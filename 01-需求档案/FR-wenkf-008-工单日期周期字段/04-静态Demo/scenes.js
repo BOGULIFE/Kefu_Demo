@@ -55,6 +55,7 @@ function sampleBuilder(s){
  }else{
    demoDay='2026-12-25';title=s==='DX06'?'订单补充反馈':'订单收益申诉';
    fields=s==='DX06'?orderFields():orderFields().slice(0,1);
+   if(s==='DX06')Object.assign(fields[1],{selection:'range',name:'凭证有效期'});
  }
  let unique=title,number=2;
  while(db.templates.some(t=>t.name===unique))unique=title+' '+number++;
@@ -63,7 +64,12 @@ function sampleBuilder(s){
 function answerError(f,v){
  const r=periodRange(f,formDraft.opened);
  if(!r||r.start!==formDraft.ranges[f.id]?.start||r.end!==formDraft.ranges[f.id]?.end)return '暂时无法核实可选日期，请重试';
- if(v==null||v==='')return f.required?'请选择'+f.name:'';
+ if(v==null||v==='')return f.required?'请选择'+f.name+(f.selection==='range'?'的起止日期':''):'';
+ if(f.selection==='range'){
+   const pair=typeof v==='string'?v.split(' 至 '):[];
+   if(pair.length!==2||!pair.every(prValid)||pair[0]>pair[1])return '请选择完整有效的日期范围';
+   return pair[0]<r.start||pair[1]>r.end?'起止日期须在 '+r.start+' 至 '+r.end+' 内':'';
+ }
  if(typeof v!=='string'||!prValid(v))return '请选择一个有效日期';
  if(v<r.start||v>r.end)return f.name+'仅可选择 '+r.start+' 至 '+r.end;
  return '';

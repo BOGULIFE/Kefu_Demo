@@ -19,21 +19,21 @@ function prAt(y,m,d){
 }
 function prProblem(p){
   const fixed=p.mode==='fixed';
-  if(!p.start)return ['start',fixed?'请选择开始日期':'请选择开始日'];
-  if(!p.end)return ['end',fixed?'请选择结束日期':'请选择结束日'];
+  if(!p.start)return ['start','请选择开始时间'];
+  if(!p.end)return ['end','请选择结束时间'];
   if(fixed){
     if(!prValid(p.start)||!prValid(p.end))return [prValid(p.start)?'end':'start','请选择有效日期'];
-    if(p.start>p.end)return ['end','开始日期不能晚于结束日期'];
+    if(p.start>p.end)return ['end','开始时间不能晚于结束时间'];
   }else{
     if(!['week','month','year'].includes(p.unit))return ['unit','请选择周期单位'];
     for(const key of ['start','end']){
       const v=p[key];
       const ok=p.unit==='year'?prValid('2000-'+v):/^\d+$/.test(v)&&+v>=1&&+v<=(p.unit==='week'?7:31);
-      if(!ok)return [key,key==='start'?'请选择有效的开始日':'请选择有效的结束日'];
+      if(!ok)return [key,key==='start'?'请选择有效的开始时间':'请选择有效的结束时间'];
     }
     if(!/^\d+$/.test(String(p.back)))return ['back','请输入 0 或更大的整数'];
     if(!Number.isSafeInteger(+p.back))return ['back','日期超出可支持范围，请调整回溯期数'];
-    if(+p.back===0&&(p.unit==='year'?p.start>p.end:+p.start>+p.end))return ['back','同一周期内开始日不能晚于结束日，请调整日期或增加回溯期数'];
+    if(+p.back===0&&(p.unit==='year'?p.start>p.end:+p.start>+p.end))return ['back','同一周期内开始时间不能晚于结束时间，请调整日期或增加回溯期数'];
   }
   return null;
 }
@@ -67,12 +67,12 @@ function prSelect(k,caption,list,v){
 function prPair(p,k){
   const title=k==='start'?'开始':'结束',v=p[k]||'';
   let control='';
-  if(p.mode==='fixed')control='<input type="date" min="0001-01-01" max="9999-12-31" data-pr="'+k+'" aria-label="'+title+'日期" value="'+E(v)+'">';
+  if(p.mode==='fixed')control='<input type="date" min="0001-01-01" max="9999-12-31" data-pr="'+k+'" aria-label="'+title+'时间" value="'+E(v)+'">';
   else if(p.unit==='year'){
     const [mm,dd]=v.split('-'),max=mm?new Date(Date.UTC(2000,+mm,0)).getUTCDate():31;
-    control='<div class="pr-md">'+prSelect(k+'Month',title+'月',prChoices(12,'月',true),mm)+prSelect(k+'Day',title+'日',prChoices(max,'日',true),dd)+'</div>';
-  }else control=prSelect(k,'请选择'+title+'日',p.unit==='week'?prWeek.map((d,i)=>[String(i+1),'周'+d]):prChoices(31,'日'),v);
-  return '<div class="pr-part"><span>'+title+(p.mode==='fixed'?'日期':'日')+'</span>'+control+'</div>';
+    control='<div class="pr-md">'+prSelect(k+'Month',title+'月',prChoices(12,'月',true),mm)+prSelect(k+'Day',title+'时间',prChoices(max,'日',true),dd)+'</div>';
+  }else control=prSelect(k,'请选择'+title+'时间',p.unit==='week'?prWeek.map((d,i)=>[String(i+1),'周'+d]):prChoices(31,'日'),v);
+  return '<div class="pr-part"><span>'+title+'时间'+'</span>'+control+'</div>';
 }
 function prRangeText(r){
   if(!r)return '请完善周期设置';
@@ -89,8 +89,9 @@ function periodConfig(f){
   const choices=[['fixed','固定周期'],['flex','灵活周期']].map(([k,label])=>'<label><input type="radio" name="pr-'+E(f.id)+'" value="'+k+'" data-pr="mode" '+(p.mode===k?'checked':'')+'><span>'+label+'</span></label>').join('');
   const unit=flex?'<div class="pr-part pr-unit"><span>周期单位</span><select aria-label="周期单位" data-pr="unit">'+opts([['week','自然周'],['month','自然月'],['year','自然年']],p.unit)+'</select></div>':'';
   const back=flex?'<div class="pr-part pr-back"><span>回溯期数</span><div><input type="text" inputmode="numeric" data-pr="back" aria-label="回溯期数" placeholder="输入期数" value="'+E(p.back)+'"><em>'+prUnits[p.unit]+'</em></div></div>':'';
-  const hint=flex?'从最近已到的结束日所在周期往前数，0 表示同一周期。'+(p.unit==='week'?'':'当月没有指定日期时取月末，下期仍按原设置计算。'):'可选范围固定，包含开始和结束当天。';
-  return '<div class="pr-box"><div class="pr-toggles"><b>周期方式</b><div role="radiogroup" aria-label="周期方式">'+choices+'</div></div><div class="pr-values '+(flex?'is-flex '+p.unit:'')+'">'+unit+prPair(p,'start')+prPair(p,'end')+back+'</div><div class="pr-hint">'+hint+'</div><div class="pr-note" aria-live="polite">'+prNotice(f)+'</div></div>';
+  const hint=flex?'从最近已到的结束时间所在周期往前数，0 表示同一周期。'+(p.unit==='week'?'':'当月没有指定日期时取月末，下期仍按原设置计算。'):'可选范围固定，包含开始和结束当天。';
+  const selection=[['single','单选日期'],['range','日期范围选择']].map(([k,label])=>'<label><input type="radio" name="choiceMode-'+E(f.id)+'" value="'+k+'" data-pr="selection" '+((f.selection||'single')===k?'checked':'')+'><span>'+label+'</span></label>').join('');
+  return '<div class="pr-box"><div class="pr-toggles"><b>日期选择方式</b><div role="radiogroup" aria-label="日期选择方式">'+selection+'</div></div><div class="pr-toggles"><b>限定周期方式</b><div role="radiogroup" aria-label="限定周期方式">'+choices+'</div></div><div class="pr-values '+(flex?'is-flex '+p.unit:'')+'">'+unit+prPair(p,'start')+prPair(p,'end')+back+'</div><div class="pr-hint">'+hint+'</div><div class="pr-note" aria-live="polite">'+prNotice(f)+'</div></div>';
 }
 function prMini(r){
   const prefix=r.end.slice(0,7),d=new Date(prefix+'-01'),first=(d.getUTCDay()+6)%7;
@@ -105,17 +106,17 @@ function prMini(r){
 }
 function periodPreview(f){
   const r=periodRange(f,demoDay);
-  const first=builder.fields.find(x=>x.type==='日期-周期'&&periodRange(x,demoDay));
-  return '<div class="pr-empty">请选择日期<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v5M16 3v5"/></svg></div><div class="pr-summary" aria-live="polite">'+(r?((f.period.mode==='flex'?'<span>若今天（'+E(demoDay)+'）打开</span>':'')+prRangeText(r)):'请完善周期设置')+'</div>'+(r&&f===first?prMini(r):'');
+  const first=builder.fields.find(x=>x.type===DATE_TYPE&&periodRange(x,demoDay));
+  return '<div class="pr-empty">'+(f.selection==='range'?'请选择日期范围':'请选择日期')+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v5M16 3v5"/></svg></div><div class="pr-summary" aria-live="polite">'+(r?((f.period.mode==='flex'?'<span>若今天（'+E(demoDay)+'）打开</span>':'')+prRangeText(r)):'请完善周期设置')+'</div>'+(r&&f===first?prMini(r):'');
 }
 function prHandle(el){
   const card=el.closest('.field-editor'),box=el.closest('.pr-box');
   if(!box||!card||!builder)return;
   const f=builder.fields.find(item=>item.id===card.dataset.field);
-  if(!f||f.type!=='日期-周期')return;
+  if(!f||f.type!==DATE_TYPE)return;
   const p=initPeriod(f),k=el.dataset.pr,v=el.value;
   builder.dirty=true;
-  if(k==='mode'||k==='unit'){
+  if(k==='selection')f.selection=v;else if(k==='mode'||k==='unit'){
     f.period={mode:k==='mode'?v:p.mode,unit:k==='unit'?v:'week',start:'',end:'',back:1};
   }else if(k.endsWith('Month')||k.endsWith('Day')){
     const key=k.startsWith('start')?'start':'end';

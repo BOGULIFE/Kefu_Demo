@@ -57,6 +57,13 @@ body[data-page="builder"] .back{margin-bottom:14px;padding:5px 12px;font-size:12
 .preview-field{font-size:13px}.preview-field .quiet{font-size:12px}
 .pr-cal-head strong{font-size:12px}
 .pr-grid{font-size:12px}
+.pr-toggles+.pr-toggles{margin-top:12px}
+.pr-toggles b{min-width:74px}
+.range-progress{margin-top:7px;padding:6px 4px;color:#a4360b;background:#fff3ea;border-radius:7px;font-size:13px;font-weight:600}
+.dp-grid button.between-days{border-radius:0;background:#ffeadb;color:#ab370c}
+.dp-input span{white-space:normal;overflow-wrap:anywhere}
+.field-line select[data-edit=type]{min-width:130px}
+@media(max-width:900px) and (min-width:681px){.field-line{grid-template-columns:minmax(0,1fr) 142px}}
 .dp-field:has(.error:not(:empty)) .dp-input{border-color:#bd3022}
 .phone-stage{padding:16px;background:#f5f1ee}
 .phone{max-height:950px;align-self:center}

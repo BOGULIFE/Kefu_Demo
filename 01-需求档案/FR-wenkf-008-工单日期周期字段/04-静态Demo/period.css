@@ -2,15 +2,11 @@
 .pr-box{container-type:inline-size;border:1px solid #f0e7e1;background:#fcfaf8;font-size:12px;border-radius:8px;margin:0 0 15px;padding:15px;color:#363948}
 .pr-toggles,.pr-toggles>div,.pr-md,.pr-cal-head,.pr-empty{display:flex;align-items:center}
 .pr-toggles{gap:14px;flex-wrap:wrap}
-.pr-toggles>div{gap:0;background:#fff;border-radius:6px}
+.pr-toggles>div{gap:24px;flex-wrap:wrap}
 .pr-toggles b{font-weight:600}
-.field-editor .pr-toggles label{position:relative;cursor:pointer;margin:0}
-.field-editor .pr-toggles label input[type=radio]{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.pr-toggles span{display:block;color:#44495a;padding:6px 16px;border:1px solid #e6dcd5;line-height:18px}
-.pr-toggles label:first-child span{border-radius:6px 0 0 6px}
-.pr-toggles label:last-child span{border-radius:0 6px 6px 0;margin-left:-1px}
-.pr-toggles input:checked+span{position:relative;color:#b63d0c;border-color:#eb784d;background:#fff0e5;font-weight:600}
-.pr-toggles input:focus-visible+span{outline:2px solid #cf4b21;outline-offset:2px}
+.field-editor .pr-toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;min-height:24px;color:#44495a}
+.field-editor .pr-toggles label input[type=radio]{appearance:auto;width:15px;height:15px;margin:0;padding:0;accent-color:#dc400f;cursor:pointer}
+.pr-toggles input:checked+span{color:#bd390e}
 .pr-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:14px}
 .pr-values.is-flex{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .pr-values.is-flex.year{grid-template-columns:1fr 2fr 2fr 1fr}

@@ -10,7 +10,7 @@ modules = '\n'.join(read(f + '.js') for f in ('period', 'picker', 'export', 'sce
 js = read('app.js').replace('/* DATE_MODULES */', modules)
 page = '''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FR-wenkf-008 · 日期-周期 | 右豹在线客服</title>
+<title>FR-wenkf-008 · 日期-限定范围 | 右豹在线客服</title>
 <style>''' + css + '''</style></head>
 <body><div id="demo"></div><div id="app"></div><div id="overlay"></div>
 <div id="toast" role="status" aria-live="polite"></div><script>''' + js + '''</script></body></html>'''

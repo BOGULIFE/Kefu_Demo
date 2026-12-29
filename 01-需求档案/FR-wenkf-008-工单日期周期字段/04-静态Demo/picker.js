@@ -10,10 +10,11 @@ const dpRangeText=r=>r.start===r.end?'仅可选 '+r.start:'可选日期 '+r.star
 
 function dateInput(f){
   const v=formDraft.values[f.id]||'',err=formDraft.errors[f.id]||'', r=formDraft.ranges?.[f.id];
+  const prompt=f.selection==='range'?'请选择日期范围':'请选择日期';
   const fail=formDraft.rangeFailed||!dpValid(r), locked=fail||formDraft.unknown||busy;
   return '<div class="form-field dp-field" id="field-'+f.id+'">'+
     '<label for="input-'+f.id+'">'+(f.required?'<span class="required">*</span>':'')+E(f.name)+'</label>'+fieldHelp(f)+
-    '<div class="dp-line"><button type="button" class="dp-input'+(v?'':' dp-empty')+'" id="input-'+f.id+'" data-dp-open="'+f.id+'" aria-haspopup="dialog" aria-label="'+E(f.name)+(f.required?'，必填':'，选填')+'，'+E(v||'请选择日期')+'" aria-describedby="range-'+f.id+' error-'+f.id+'" '+(locked?'disabled':'')+'><span>'+E(v||'请选择日期')+'</span>'+dpCalIcon+'</button>'+
+    '<div class="dp-line"><button type="button" class="dp-input'+(v?'':' dp-empty')+'" id="input-'+f.id+'" data-dp-open="'+f.id+'" aria-haspopup="dialog" aria-label="'+E(f.name)+(f.required?'，必填':'，选填')+'，'+E(v||prompt)+'" aria-describedby="range-'+f.id+' error-'+f.id+'" '+(locked?'disabled':'')+'><span>'+E(v||prompt)+'</span>'+dpCalIcon+'</button>'+
     (!f.required&&v?'<button class="dp-clear" type="button" aria-label="清除'+E(f.name)+'" data-dp-clear="'+f.id+'" '+(locked?'disabled':'')+'>清除</button>':'')+'</div>'+
     '<div class="dp-hint'+(fail?' dp-fail':'')+'" id="range-'+f.id+'" aria-live="polite">'+
     (fail?'可选日期获取失败，请重试。<button type="button" data-action="range-retry">重试</button>':dpRangeText(r))+'</div>'+
@@ -23,7 +24,7 @@ function dateInput(f){
 function dpWrite(id,value){
   const f=formDraft?.template.fields.find(item=>item.id===id), r=formDraft?.ranges?.[id];
   if(!f||!dpValid(r)||formDraft.rangeFailed||formDraft.unknown||busy)return;
-  if(value?(value<r.start||value>r.end):f.required)return;
+  if(answerError(f,value))return;
   formDraft.values[id]=value;
   formDraft.dirty=true;
   setFormError(id,'');
@@ -55,14 +56,15 @@ function openPicker(id){
   if(!f||!phone||!dpValid(r)||formDraft.rangeFailed||formDraft.unknown||busy)return;
   closePicker();
   $('#toast').style.display='none';
-  const raw=formDraft.values[id]||'',v=raw>=r.start&&raw<=r.end?raw:'';
+  const range=f.selection==='range',raw=formDraft.values[id]||'';
+  const v=raw&&!answerError(f,raw)?raw:'', [start,end]=v.split(' 至 '), focus=end||start||r.end;
   const layer=document.createElement('div');
   layer.className='dp-layer';
   layer.innerHTML='<section class="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-title" aria-describedby="dp-desc">'+
-    '<header><h3 id="dp-title">'+E(f.name)+'</h3><p id="dp-desc">'+dpRangeText(r)+'</p></header>'+
+    '<header><h3 id="dp-title">'+E(f.name)+'</h3><p id="dp-desc">'+dpRangeText(r)+'</p>'+(range?'<div class="range-progress" aria-live="polite"></div>':'')+'</header>'+
     '<div class="dp-scroll"><div class="dp-month"></div><div class="dp-week" aria-hidden="true">'+[...dpDays].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="dp-grid"></div></div>'+
     '<footer><button type="button" data-dp="cancel">取消</button><button type="button" class="dp-submit" data-dp="ok">确定</button></footer></section>';
-  dpState={id,r,phone,layer,draft:formDraft,v,focus:v||r.end,month:(v||r.end).slice(0,7)};
+  dpState={id,r,phone,layer,draft:formDraft,v,range,start,end,focus,month:focus.slice(0,7)};
   phone.parentElement.append(layer);
   phone.inert=true;
   dpPosition();
@@ -81,7 +83,12 @@ function openPicker(id){
       closePicker();
       if(s.draft===formDraft)dpWrite(id,s.v);
     }else if(b.dataset.day){
-      s.v=s.focus=b.dataset.day;
+      const d=s.focus=b.dataset.day;
+      if(s.range){
+        if(!s.start||s.end){s.start=d;s.end=s.r.start===s.r.end?d:''}
+        else [s.start,s.end]=[s.start,d].sort();
+        s.v=s.end?s.start+' 至 '+s.end:'';
+      }else s.v=d;
       dpMark();
     }else if(b.dataset.step){
       const [year,month]=s.month.split('-').map(Number), slot=year*12+month-1+Number(b.dataset.step);
@@ -97,7 +104,8 @@ function openPicker(id){
 function dpChangeMonth(y,m,focusClass=''){
   const s=dpState, mm=dpISO(y,m,1).slice(0,7),lo=s.r.start.slice(0,7),hi=s.r.end.slice(0,7);
   s.month=mm<lo?lo:mm>hi?hi:mm;
-  s.focus=s.v.startsWith(s.month)?s.v:s.r.start.startsWith(s.month)?s.r.start:s.month+'-01';
+  const selected=s.range?(s.end?.startsWith(s.month)?s.end:s.start):s.v;
+  s.focus=selected?.startsWith(s.month)?selected:s.r.start.startsWith(s.month)?s.r.start:s.month+'-01';
   dpDraw(focusClass);
 }
 function dpDraw(focusClass=''){
@@ -123,10 +131,13 @@ function dpDraw(focusClass=''){
   if(!focusClass)target?.scrollIntoView({block:'nearest'});
 }
 function dpMark(){
-  const {layer,v,focus}=dpState;
+  const {layer,v,focus,range,start,end}=dpState;
+  if(range)layer.querySelector('.range-progress').textContent=!start?'请选择开始日期':!end?start+'  起  ·  请选择结束日期':v+'（共 '+(1+(Date.parse(end)-Date.parse(start))/86400000)+' 天）';
   for(const b of layer.querySelectorAll('button[data-day]')){
     b.tabIndex=b.dataset.day===focus?0:-1;
-    b.setAttribute('aria-pressed',String(b.dataset.day===v));
+    const d=b.dataset.day;
+    b.setAttribute('aria-pressed',String(range?(d===start||d===end):d===v));
+    b.classList.toggle('between-days',!!(range&&end&&d>start&&d<end));
   }
   const ok=layer.querySelector('[data-dp="ok"]');
   ok.disabled=!v;
