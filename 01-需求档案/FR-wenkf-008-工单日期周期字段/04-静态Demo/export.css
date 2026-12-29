@@ -1,0 +1,29 @@
+.dialog.ex-modal{width:560px;display:flex;flex-direction:column;overflow:hidden}
+.ex-modal .dialog-content{overflow:auto;min-height:0;padding:22px 24px}
+.ex-modal .dialog-head h3{font-size:18px;font-weight:650}
+.ex-modal .ex-target{padding:13px 16px;background:#fff9f5;border:1px solid var(--line);border-radius:8px;margin-bottom:21px}
+.ex-modal .ex-target span{font-size:12px;color:#746961}
+.ex-modal .ex-target strong{display:block;margin-top:4px;overflow-wrap:anywhere}
+.ex-options fieldset{border:0;margin:0 0 19px;padding:0;min-width:0}
+.ex-options legend{padding:0;margin:0 0 9px;font-weight:600}
+.ex-options p,.ex-result p{margin-top:9px;color:#747682;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.ex-options .ex-status,.ex-options .ex-mode{display:flex;align-items:center}
+.ex-options .ex-status{gap:24px}
+.ex-options .ex-status label,.ex-options .ex-mode label,.ex-options .ex-dates label{margin:0;display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:400}
+.ex-status input{accent-color:var(--orange);width:15px;height:15px}
+.ex-mode label{position:relative}
+.ex-mode input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.ex-mode span{padding:6px 17px;border:1px solid var(--line);font-size:13px}
+.ex-mode label:first-child span{border-radius:6px 0 0 6px}
+.ex-mode label:last-child span{border-radius:0 6px 6px 0}
+.ex-mode input:checked+span{color:var(--orange);background:#fff3e8;border-color:#e7a989;font-weight:600}
+.ex-mode input:focus-visible+span{outline:2px solid var(--orange)}
+.ex-options .ex-dates:not([hidden]){display:flex;align-items:flex-end;gap:12px;margin-top:14px}
+.ex-options .ex-dates label{flex:1;align-items:stretch;flex-direction:column;min-width:0;font-size:13px}
+.ex-dates input{padding:7px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.ex-dates>span{padding-bottom:7px}
+.ex-result{padding:12px 0}
+.ex-result strong,.ex-result span{display:block;margin-bottom:12px}
+.ex-result strong{font-size:17px;color:#21754b}
+.ex-modal .dialog-foot{flex-wrap:wrap}
+@media(max-width:440px){.ex-options .ex-dates:not([hidden]){display:block}.ex-dates>span{display:none}.ex-options .ex-dates label+span+label{margin-top:12px}}

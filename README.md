@@ -5,6 +5,7 @@
 ## Demo 汇总入口
 
 - [在线查看需求交付中心](https://bogulife.github.io/Kefu_Demo/portal/)
+- FR-wenkf-008 · 工单日期周期字段　[模板与复制链接](https://bogulife.github.io/Kefu_Demo/portal/#req/FR-wenkf-008/admin/DX01) · [周期配置](https://bogulife.github.io/Kefu_Demo/portal/#req/FR-wenkf-008/admin/DX03) · [H5 选日](https://bogulife.github.io/Kefu_Demo/portal/#req/FR-wenkf-008/h5/DX08) · [使用说明](./01-需求档案/FR-wenkf-008-工单日期周期字段/04-静态Demo/使用说明.md)
 - [交付中心 HTML 源文件](./portal/index.html)
 
 点击在线交付中心即可查看 Demo 汇总、场景导航及业务流程，无需下载。也可下载完整交付包并解压后，双击根目录 `index.html` 离线查看。
@@ -24,6 +25,8 @@
 │  ├─ requirements.js
 │  └─ 交付门户说明.md
 ├─ 01-需求档案/
+│  ├─ FR-wenkf-008-工单日期周期字段/  需求单、PRD、UX、双端 Demo、源文件及预览图
+│  ├─ FR-wenkf-007-高频咨询频次与问题收录/  需求单、PRD、UX、后台 Demo 及预览图
 │  ├─ FR-wenkf-006-AI辅助回复与知识库/ 需求单、PRD、UX、后台Demo及样例文档
 │  ├─ FR-wenkf-005-客服列表页面优化/   需求单、PRD、UX、后台Demo及预览图
 │  ├─ FR-wenkf-004-工单模板导出/       需求单、PRD、UX、后台Demo及预览图
