@@ -94,3 +94,14 @@ body[data-page="builder"] .back{margin-bottom:14px;padding:5px 12px;font-size:12
 .field-help:empty{display:none}
 .phone .form-field>label+.field-help{margin-top:-5px}
 @media(max-width:680px){.editor-basic .visibility-row{gap:12px}.visibility-row>div{flex-direction:column;align-items:flex-start}.editor-basic .visibility-switch input[type=checkbox]{margin-block:5px}.field-editor label.field-help-edit{margin-top:0}.field-help-edit small{display:block}}
+
+.ticket-config{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}
+.ticket-config [hidden]{display:none!important}
+.ticket-config button{background:white;border:1px solid #efdacf;border-radius:6px;color:#c73e0c;padding:7px 12px;cursor:pointer}
+.ticket-config small{font-size:12px}
+.ticket-symbol{display:block;width:32px;height:32px;flex:none;object-fit:contain;border-radius:8px;box-shadow:0 3px 7px #23284612}
+svg.ticket-symbol{box-shadow:inset 0 6px 10px #ffffff55,0 3px 7px #23284612}
+#ticket-thumb .ticket-symbol{width:42px;height:42px;border-radius:10px}
+.type-row .ticket-symbol+span{flex:1;text-align:left;margin:0 14px}
+
+img.ticket-symbol,#ticket-thumb img.ticket-symbol{border-radius:0;box-shadow:none}
