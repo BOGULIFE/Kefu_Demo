@@ -1,0 +1,86 @@
+/* P03. Keep all styling local to the module drawer. */
+.svc-edit{--sve-edge:#efddd4;--sve-text:#191e35;--sve-accent:#d9380d;--sve-muted:#697183;--sve-danger:#bd3022;--sve-gap:23px;--sve-pad:28px;position:fixed;z-index:200;inset:var(--bar,48px) 0 0 0;display:flex;justify-content:flex-end;background:#0f172a55;color:var(--sve-text);font:14px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;isolation:isolate;overscroll-behavior:contain}
+.svc-edit *{box-sizing:border-box}
+.svc-edit [hidden]{display:none!important}
+.svc-edit .sve-panel{margin:0;width:min(520px,100%);min-width:0;height:100%;max-width:100%;display:flex;flex-direction:column;position:relative;background:#fff;box-shadow:-8px 0 34px #16243f17;animation:svc-open .18s ease-out}
+@keyframes svc-open{from{transform:translateX(18px);opacity:.8}to{transform:translateX(0);opacity:1}}
+.svc-edit button,.svc-edit input,.svc-edit select{font:inherit;color:inherit;box-shadow:none;outline:none;min-width:0}
+.svc-edit button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0;border:0;background:none;border-radius:6px;line-height:1.3}
+.svc-edit button:focus-visible,.svc-edit .sve-choice:has(input:focus-visible),.svc-edit .sve-modes input:focus-visible+span{outline:2px solid #bd471d;outline-offset:3px}
+.svc-edit button:disabled{cursor:not-allowed;opacity:.5}
+.svc-edit .sve-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:70px;padding:12px var(--sve-pad);border-bottom:1px solid var(--sve-edge)}
+.svc-edit .sve-head h2{margin:0;font-size:18px;font-weight:650;letter-spacing:.01em;color:var(--sve-text)}
+.svc-edit .sve-close{width:32px;height:32px;color:var(--sve-muted);margin-right:-6px}
+.svc-edit .sve-close:hover{background:#f6f4f1;color:var(--sve-text)}
+.svc-edit .sve-main{flex:1;min-height:0;padding:var(--sve-gap) var(--sve-pad);overflow:auto;overscroll-behavior:contain;scroll-padding-block:18px;scrollbar-width:thin}
+.svc-edit .sve-field{margin:0;padding:0;border:none;min-width:0;display:block}
+.svc-edit .sve-field+.sve-field{margin-top:var(--sve-gap)}
+.svc-edit .sve-label{display:flex;align-items:center;gap:5px;margin:0 0 8px;padding:0;font-weight:600;color:var(--sve-text)}
+.svc-edit .sve-label:before{content:"*";font:600 15px/1 Arial,sans-serif;color:var(--sve-accent);transform:translateY(2px)}
+.svc-edit .sve-input,.svc-edit .sve-inside{position:relative}
+.svc-edit input[type=text],.svc-edit select{position:relative;display:block;background:#fff;border:1px solid #e5dcd7;border-radius:6px;width:100%;height:40px;padding:0 12px;font-size:14px;transition:border-color .12s,box-shadow .12s}
+.svc-edit input[type=text]:hover,.svc-edit select:hover{border-color:#d7b3a0}
+.svc-edit input[type=text]:focus,.svc-edit select:focus{border-color:#ef703f;box-shadow:0 0 0 3px #fb6b1520}
+.svc-edit input[type=text][aria-invalid=true],.svc-edit select[aria-invalid=true]{border-color:var(--sve-danger)}
+.svc-edit input::placeholder,.svc-edit select.sve-blank{color:#9298a6}
+.svc-edit select option{color:var(--sve-text)}
+.svc-edit select option:disabled{color:#8b929e}
+.svc-edit .sve-input input{padding-right:64px}
+.svc-edit .sve-count{position:absolute;top:50%;right:13px;transform:translateY(-50%);font-size:12px;font-variant-numeric:tabular-nums;color:var(--sve-muted);pointer-events:none}
+.svc-edit .sve-over,.svc-edit .sve-error{color:var(--sve-danger)}
+.svc-edit .sve-error,.svc-edit .sve-warning{font-size:12px;line-height:1.55;margin-top:5px}
+.svc-edit .sve-warning{color:#975011}
+.svc-edit .sve-error:empty,.svc-edit .sve-upload-state:empty{display:none}
+.svc-edit .sve-modes{display:flex;align-items:center;margin-bottom:13px;gap:22px;flex-wrap:wrap;row-gap:8px}
+.svc-edit .sve-modes label{display:flex;align-items:center;margin:0;cursor:pointer;gap:7px;font-weight:400;line-height:22px}
+.svc-edit .sve-modes input{margin:0;appearance:none;width:16px;height:16px;flex:none;padding:0;border-radius:50%;border:1px solid #bfc5ce;cursor:pointer;background:#fff}
+.svc-edit .sve-modes input:checked{border:5px solid var(--sve-accent)}
+.svc-edit .sve-modes label:hover input:not(:checked){border-color:#ed723c}
+.svc-edit .sve-modes input:checked+span{font-weight:600}
+.svc-edit .sve-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.svc-edit .sve-choice{margin:0;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;border-radius:8px;min-height:75px;background:#fff;border:1px solid #eae5e1;color:#464d5d;font-size:12px;font-weight:400;line-height:1.5;padding:7px 5px}
+.svc-edit .sve-choice:hover{border-color:#efa27a;background:#fffbf8}
+.svc-edit .sve-choice input{margin:0;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.svc-edit .sve-choice:has(input:checked){background:#fff6ef;border-color:#ed6a2c;color:#bb350e;font-weight:600}
+.svc-edit .sve-choice i{display:none;position:absolute;right:5px;top:5px;width:15px;height:15px;border-radius:50%;color:#fff;background:#ea5d21;align-items:center;justify-content:center;pointer-events:none}
+.svc-edit .sve-choice input:checked~i{display:flex}
+.svc-edit .sve-choice i svg{width:13px;height:13px;stroke-width:3}
+.svc-edit .sve-art{display:grid;place-items:center;width:34px;height:34px;flex:none;pointer-events:none}
+.svc-edit .sve-art svg,.svc-edit .sve-art img{position:static;width:100%;height:100%;max-width:100%;max-height:100%;display:block;object-fit:contain;transform:none}
+.svc-edit .sve-custom{display:flex;align-items:center;gap:16px;padding:16px;background:#fffaf6;border-radius:8px;border:1px dashed #e4c8b9}
+.svc-edit .sve-sample{width:68px;height:68px;border-radius:9px;overflow:hidden;background:white;border:1px solid #f0ded4;padding:5px;color:#d2a997}
+.svc-edit .sve-sample svg{width:26px;height:26px}
+.svc-edit .sve-upload{min-width:0;color:var(--sve-muted);font-size:12px}
+.svc-edit .sve-upload-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.svc-edit .sve-upload-actions button{font-size:13px;color:var(--sve-accent)}
+.svc-edit #sve-pick{border:1px solid #e9d4c9;background:#fff;color:var(--sve-text);padding:7px 11px}
+.svc-edit #sve-pick:hover{color:var(--sve-accent);border-color:#ea7638}
+.svc-edit .sve-upload-state{display:block;margin-top:4px;color:#206946}
+.svc-edit select{appearance:none;padding-right:40px;cursor:pointer}
+.svc-edit .sve-inside svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--sve-muted)}
+.svc-edit .sve-foot{flex:none;border-top:1px solid var(--sve-edge);padding:16px var(--sve-pad) max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff}
+.svc-edit .sve-foot>span{color:var(--sve-muted);font-size:12px}
+.svc-edit .sve-foot>div{display:flex;gap:10px;flex:none}
+.svc-edit .sve-foot button{min-width:78px;height:38px;padding:0 16px;border:1px solid #e5dad4}
+.svc-edit .sve-foot .sve-submit{background:var(--sve-accent);border-color:var(--sve-accent);color:white;font-weight:600}
+.svc-edit .sve-foot .sve-submit:not(:disabled):hover{background:#bf2e09;border-color:#bf2e09}
+.svc-edit .sve-foot .sve-cancel:hover{border-color:#ee732d;color:#c73e0d}
+@media(max-height:805px){
+  .svc-edit{--sve-gap:16px}
+  .svc-edit .sve-head{min-height:58px}
+  .svc-edit .sve-choice{min-height:65px;padding:5px}
+  .svc-edit .sve-modes{margin-bottom:10px}
+  .svc-edit .sve-foot{padding-block:12px}
+}
+@media(max-width:480px){
+  .svc-edit{--sve-pad:16px;--sve-gap:16px}
+  .svc-edit .sve-modes{gap:12px}
+  .svc-edit .sve-grid{gap:7px}
+  .svc-edit .sve-choice{padding:6px 0}
+  .svc-edit .sve-choice i{top:2px;right:2px}
+  .svc-edit .sve-custom{align-items:flex-start;padding:12px;gap:10px}
+  .svc-edit .sve-sample{width:54px;height:54px}
+  .svc-edit .sve-foot{align-items:stretch;flex-direction:column;gap:6px}
+  .svc-edit .sve-foot>div{justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){.svc-edit .sve-panel{animation:none}}
