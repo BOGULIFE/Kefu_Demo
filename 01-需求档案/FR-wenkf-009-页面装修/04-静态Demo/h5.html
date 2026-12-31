@@ -756,6 +756,12 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const id=e.target.id;
+ if(id==='ticketForm'){
+  const form=e.target,ref=form.elements.ref.value.trim(),desc=form.elements.desc.value.trim();
+  if(!ref||!desc)return toast('请填写完整的工单信息');
+  records.unshift({type:form.dataset.name,desc:ref+' · '+desc,state:'处理中',id:'YB'+(1100+records.length),date:'刚刚',reply:'模拟申请已提交，等待处理。'});
+  tickets();toast('已生成一条模拟工单');return;
+ }
  if(id==='reviewForm'){
   const desc=$('#detail').value.trim();if(!desc)return toast('请填写问题描述');
   records.unshift({type:$('#reason').value,desc,state:'处理中',id:'YB'+(1100+records.length),date:'刚刚',reply:'模拟申请已提交，等待处理。'});
@@ -1123,6 +1129,13 @@ function requestService(item){
  if(mode==='denied')return rejectService('暂无访问权限');
  if(mode==='stopped'||item.invalid)return rejectService('该服务暂不可用');
  if(/^topic-\d+$/.test(t)&&groups[Number(t.slice(6))])return openGuide(Number(t.slice(6)));
+ if(t==='template'){
+  if(!item.form)return rejectService('该模板暂不可用');
+  const [name,label,hint]=item.form.map(escapeHTML);
+  showSheet(name,`${notice}<form id="ticketForm" class="form"><label>${label}<input name="ref" required maxlength="60" placeholder="请输入${label}"></label><label>问题描述<textarea name="desc" required maxlength="400" rows="4" placeholder="${hint}"></textarea></label><button class="primary full">提交工单</button></form>`);
+  $('#ticketForm').dataset.name=item.form[0];
+  return;
+ }
  const go={tickets,review,support,directory:()=>openGuide('all')};
  if(Object.hasOwn(go,t))go[t]();
  else rejectService('该服务暂不可用');

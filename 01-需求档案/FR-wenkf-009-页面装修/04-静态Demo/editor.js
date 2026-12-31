@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const icons = {work:'工单',check:'复核',wallet:'收益',book:'教程',msg:'留言',tool:'工具',cloud:'资源',headset:'客服'};
-  const targets = {tickets:'工单记录',review:'自助复核中心',directory:'全部问题',support:'人工客服'};
+  const targets = {tickets:'工单记录',review:'自助复核中心',directory:'全部问题',support:'人工客服',template:'工单模板'};
   const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', {granularity:'grapheme'}) : null;
   const lengthOf = text => Array.from(segmenter ? segmenter.segment(text) : text).length;
   const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -107,10 +107,14 @@
         <fieldset class="sve-field">
           <legend class="sve-label">跳转目标</legend>
           ${choices('dest',{inside:'站内目标',url:'自定义 HTTPS 链接'},item?.target==='url'?'url':'inside')}
-          <div class="sve-inside"><select id="sve-target" aria-label="站内目标" aria-required="true" aria-describedby="sve-target-err">
-            <option disabled value="">请选择站内目标</option>
-            ${Object.entries(list).map(([v,label])=>`<option value="${esc(v)}" ${isOldTarget(v)?'disabled':''}>${esc(label)}${isOldTarget(v)?'（已停用）':''}</option>`).join('')}
-          </select>${glyph('M6 9l6 6 6-6')}</div>
+          <div class="sve-inside">
+            <button type="button" id="sve-target" aria-label="站内目标" aria-expanded="false" aria-describedby="sve-target-err"></button>
+            <input type="hidden" id="sve-template">
+            <div class="cascade" hidden>
+              <div>${Object.entries(list).map(([key,name])=>`<button type="button" data-site="${esc(key)}" ${isOldTarget(key)?'disabled':''}>${esc(name)}${isOldTarget(key)?'（已停用）':''}${key==='template'?glyph('M9 6l6 6-6 6'):''}</button>`).join('')}</div>
+              <div id="sve-template-row" hidden>${Object.entries(ticketTemplates).map(([key,[name]])=>`<button type="button" data-tpl="${key}">${name}</button>`).join('')}</div>
+            </div>
+          </div>
           <input type="text" inputmode="url" spellcheck="false" autocomplete="off" id="sve-url" aria-label="自定义 HTTPS 链接" placeholder="请输入完整的 HTTPS 链接" aria-required="true" aria-describedby="sve-target-err" value="${esc(item?.url)}">
           <div id="sve-target-err" class="sve-error" role="alert"></div>
           <div class="sve-warning" hidden>目标已不可用，当前模块已关闭。请在开启前改选可用目标。</div>
@@ -134,6 +138,7 @@
       return !message;
     };
 
+    field('template').value=item?.templateId||'';
     field('target').value = item?.target && item.target!=='url' ? item.target : '';
     const verifyText = key => {
       const value = field(key).value.trim(), max = key==='title'?6:8;
@@ -213,6 +218,40 @@
       resetUpload();
       (custom()?field('pick'):$('input[name="sve-pic"]:checked')).focus();
     };
+    const siteBtn=field('target'), menu=$('.cascade'), branch=field('template-row');
+    function hideCascade(){
+      menu.hidden=true;
+      siteBtn.setAttribute('aria-expanded','false');
+    }
+    function highlight(key){
+      branch.hidden=key!=='template';
+      for(const b of menu.querySelectorAll('button')){
+        b.classList.toggle('active',b.dataset.site===key);
+        b.classList.toggle('chosen',b.dataset.site===siteBtn.value || (siteBtn.value==='template'&&b.dataset.tpl===field('template').value));
+      }
+    }
+    siteBtn.onclick=()=>{
+      if(!menu.hidden)return hideCascade();
+      highlight(siteBtn.value);
+      menu.hidden=false;
+      siteBtn.setAttribute('aria-expanded','true');
+      const box=siteBtn.getBoundingClientRect(), area=$('.sve-main').getBoundingClientRect();
+      const above=box.top-area.top,below=area.bottom-box.bottom;
+      menu.classList.toggle('above',below<218&&above>below);
+      menu.style.maxHeight=Math.max(90,Math.max(above,below)-10)+'px';
+    };
+    menu.querySelectorAll('button').forEach(b=>{
+      const key=b.dataset.site;
+      if(key)b.onmouseenter=b.onfocus=()=>highlight(key);
+      b.onclick=()=>{
+        if(key==='template'){highlight(key);return}
+        siteBtn.value=key||'template';
+        field('template').value=b.dataset.tpl||'';
+        hideCascade();validateTarget();siteBtn.focus();
+      };
+    });
+    root.addEventListener('pointerdown',e=>{if(!e.target.closest('.sve-inside'))hideCascade()});
+    root.addEventListener('focusin',e=>{if(!e.target.closest('.sve-inside'))hideCascade()});
     function validateTarget(show=true) {
       const site = field('target');
       const url = field('url');
@@ -221,6 +260,12 @@
       $('.sve-warning').hidden=!(invalid && !item.enabled);
       $('.sve-inside').hidden=external;
       site.disabled=external;
+      const tpl=field('template'), needsTemplate=!external&&site.value==='template';
+      tpl.disabled=!needsTemplate;
+      site.innerHTML=esc(site.value ? list[site.value]+(needsTemplate&&tpl.value?' / '+ticketTemplates[tpl.value][0]:'') : '请选择站内目标')+glyph('M6 9l6 6 6-6');
+      if(external)hideCascade();
+      tpl.classList.toggle('sve-blank',!tpl.value);
+      tpl.removeAttribute('aria-invalid');
       site.classList.toggle('sve-blank',!site.value);
       url.hidden=!external;
       url.disabled=!external;
@@ -229,6 +274,7 @@
       if(invalid && item.enabled) message='目标已不可用，请改选目标或关闭展示';
       else if(show && external && !validURL(url.value.trim())) message='请填写有效的 HTTPS 链接';
       else if(show && !external && !site.value) message='请选择站内目标';
+      else if(show && needsTemplate && !tpl.value) message='请选择工单模板';
       return errors('target',message,external?url:site);
     }
     field('url').onblur=()=>{if(outside()) validateTarget();};
@@ -238,7 +284,7 @@
       if(el.name==='sve-art') resetUpload();
       if(el.name==='sve-pic') checkIcon();
       if(el.name==='sve-dest') validateTarget(false);
-      if(el===field('target')) validateTarget();
+      if(el===field('target')||el===field('template')) validateTarget(el!==field('target')||el.value!=='template');
     });
     updateIcon();
     validateTarget(false);
@@ -271,6 +317,7 @@
         sub:field('sub').value.trim(),
         pic:custom()?'custom':option('pic'),
         image:custom()?image:'',
+        templateId:field('template').disabled?'':field('template').value,
         target:outside()?'url':field('target').value,
         url:outside()?field('url').value.trim():'',
         enabled:item?.enabled ?? true
@@ -286,6 +333,7 @@
       if(event.key==='Escape') {
         event.preventDefault();
         event.stopPropagation();
+        if(!menu.hidden){hideCascade();siteBtn.focus();return}
         cancel();
       } else if(event.key==='Tab') {
         const first=$('.sve-close'), last=$('.sve-submit').disabled?$('.sve-cancel'):$('.sve-submit');

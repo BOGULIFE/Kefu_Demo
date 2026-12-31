@@ -5,6 +5,12 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const svgData=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 let sampleIP=svgData(bot());
+const ticketTemplates={
+ order:['订单与收益反馈','订单编号','请描述订单或收益异常情况'],
+ feedback:['产品问题反馈','功能名称','请描述操作步骤及遇到的问题'],
+ appeal:['年度收益申诉','申诉年度','请说明收益差异及申诉原因'],
+ invoice:['开票信息反馈','发票抬头','请说明需要核对的开票信息']
+};
 const destNames={tickets:'工单记录',review:'自助复核中心',support:'人工客服',directory:'全部问题'};
 const fixtures=[
  ['工单记录','查看处理进度','work','tickets'],

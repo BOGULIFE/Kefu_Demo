@@ -126,7 +126,7 @@ function syncPhone(){
  if(!screen?.isConnected||!screen.contentWindow)return;
  const preview=screen.dataset.preview==='1';
  const shown=preview?draft:live();
- screen.contentWindow.postMessage({type:'render',preview,data:{ip:shown.ip,items:shown.items.filter(it=>it.enabled),org},mode:preview?'':h5mode},'*')
+ screen.contentWindow.postMessage({type:'render',preview,data:{ip:shown.ip,items:shown.items.filter(it=>it.enabled).map(it=>it.target==='template'?{...it,form:ticketTemplates[it.templateId]}:it),org},mode:preview?'':h5mode},'*')
 }
 window.addEventListener('message',e=>{
  if(!screen?.isConnected||e.source!==screen.contentWindow)return;
@@ -182,18 +182,20 @@ function ipBlock(){
 }
 function listBlock(){
  const list=draft.items,n=count(draft);
- return `<div class="blocktitle"><h2>服务模块</h2><small>已开启 <strong>${n}</strong> 个，共 ${list.length} 个</small>
- ${serviceDirty()?'<mark>待保存</mark>':''}${btn('new',ic('plus',16)+'新增模块','btn compact add',dis(locked()))}</div>
+ const heading=`<div class="blocktitle"><h2>服务模块</h2><small>已开启 <strong>${n}</strong> 个，共 ${list.length} 个</small>
+ ${serviceDirty()?'<mark>待保存</mark>':''}<div class="module-actions">${list.length?btn('deleteAll','全部删除','link danger',dis(locked())):''}${btn('new',ic('plus',16)+'新增模块','btn compact add',dis(locked()))}</div></div>`
+ if(!list.length)return heading+'<div class="empty-services">暂无服务模块，首页将隐藏服务区。可点击「新增模块」重新添加。</div>'
+ return heading+`
  ${!n?'<div class="warning">当前首页不展示服务模块</div>':''}
  <div class="tbl"><table><thead><tr><th>模块信息</th><th>跳转目标</th><th>展示</th><th>排序</th><th>操作</th></tr></thead>
  <tbody>${list.map((it,i)=>{
-  const target=it.target==='url'?it.url:destNames[it.target]||'站内服务';
+  const target=it.target==='template'?'工单模板 · '+ticketTemplates[it.templateId][0]:it.target==='url'?it.url:destNames[it.target]||'站内服务';
   return `<tr data-index="${i}" class="${it.enabled?'':'disabledRow'}">
   <td><div class="svc"><span class="art">${serviceArt(it.pic,it.image)}</span><div><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></div></div></td>
-  <td><span class="target" tabindex="0" title="${esc(target)}">${esc(target)}</span>${it.invalid?'<small class="danger">目标已不可用</small>':''}</td>
+  <td><span class="target" style="white-space:normal;overflow-wrap:anywhere" tabindex="0" title="${esc(target)}">${esc(target)}</span>${it.invalid?'<small class="danger">目标已不可用</small>':''}</td>
   <td>${btn('toggle',`<span class="switch ${it.enabled?'on':''}"></span>${it.enabled?'开启':'关闭'}`,'switchBtn',`role="switch" aria-checked="${it.enabled}" aria-label="${esc(it.title)}，展示" ${dis(locked())}`)}</td>
   <td><div class="movers">${['up','down'].map((a,j)=>btn(a,ic(a,16),'move',`title="${j?'下移':'上移'}" aria-label="${j?'下移':'上移'}${esc(it.title)}" ${dis(locked()||(j?i===list.length-1:i===0))}`)).join('')}</div></td>
-  <td>${btn('edit','编辑','link',`aria-label="编辑${esc(it.title)}" ${dis(locked())}`)}</td></tr>`}).join('')}</tbody></table></div>
+  <td class="row-actions">${btn('edit','编辑','link',`aria-label="编辑${esc(it.title)}" ${dis(locked())}`)}${btn('delete','删除','link danger',`aria-label="删除${esc(it.title)}" ${dis(locked())}`)}</td></tr>`}).join('')}</tbody></table></div>
  <p class="hint">关闭后仅隐藏首页入口，保留模块配置及排序。</p>`
 }
 function actions(){
@@ -226,7 +228,7 @@ function render(){
 function update(focusIndex=-1,act='edit'){
  if(mobile||!$('#ip'))return;
  const x=$('.tbl')?.scrollLeft||0;
- $('#ip').innerHTML=ipBlock();$('#services').innerHTML=listBlock();$('.savebar').innerHTML=actions();$('.tbl').scrollLeft=x;
+ $('#ip').innerHTML=ipBlock();$('#services').innerHTML=listBlock();$('.savebar').innerHTML=actions();if($('.tbl'))$('.tbl').scrollLeft=x;
  phase();syncPhone();
  if(focusIndex>=0){
   const row=$(`[data-index="${focusIndex}"]`);if(!row)return;
@@ -263,6 +265,17 @@ async function upload(file){
   if(id!==seq)return;
   ipErr=err.message||'图片无法读取，请重新选择';ipState='error';change()
  }
+}
+function removeServices(index){
+ if(locked()||!acl||!draft.items.length)return;
+ const all=index===null,items=draft.items;
+ const title=all?`确认删除全部 ${items.length} 个服务模块？`:`确认删除「${items[index].title}」？`;
+ const note=all||items.length===1?'保存后首页将隐藏整个服务区，顶部 IP 形象不变。':'保存后该入口将从首页移除，其余入口自动补位。';
+ confirmAction(title,note+'删除不会影响对应的业务数据。',all?'全部删除':'删除',()=>{
+  if(all)items.length=0;else items.splice(index,1);
+  change(items.length?Math.min(index,items.length-1):-1);
+  if(!items.length)document.querySelector('[data-act=new]').focus({preventScroll:true});
+ });
 }
 function rowAction(a,i){
  if(locked()||!acl||!draft.items[i])return;
@@ -393,6 +406,8 @@ function handleClick(e){
  case 'ipCancel':seq++;ipState=ipErr='';draft.ip=ipUndo??live().ip;ipUndo=null;change();break;
  case 'ipDefault':seq++;ipUndo=draft.ip;draft.ip='';change();break;
  case 'new':openEdit(null);break;
+ case 'deleteAll':removeServices(null);break;
+ case 'delete':removeServices(+b.closest('tr').dataset.index);break;
  case 'edit':case 'up':case 'down':case 'toggle':rowAction(a,+b.closest('tr').dataset.index);break;
  case 'save':save();break;
  case 'verify':verify();break;
