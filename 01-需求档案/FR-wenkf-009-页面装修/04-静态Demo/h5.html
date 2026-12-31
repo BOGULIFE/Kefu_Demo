@@ -488,7 +488,8 @@ small{color:#788396;font-size:12px}
 
 
 /* 仅首页读取组织 IP 图。默认小豹保持原有伸入搜索框下方的层次。 */
-.a .mascot.custom-ip{height:97%;width:38%;max-width:38%;right:4%;bottom:1%;object-fit:contain;object-position:center}
+.a .mascot{aspect-ratio:1 / 1;object-fit:cover;object-position:50% 0;pointer-events:none;z-index:0}
+.a .greeting + .searchbar{position:relative;z-index:1}
 .a .greeting h2,.a .greeting p{max-width:58%}
 .a .greeting h2 svg{flex:none}
 .service .service-label b,.service .service-label .service-desc{white-space:normal;overflow-wrap:anywhere}
